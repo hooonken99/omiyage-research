@@ -7,10 +7,12 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --primary: #d9480f;
-      --primary-dark: #a63408;
-      --primary-light: #fff4e6;
+      --primary: #960032;
+      --primary-dark: #6b0024;
+      --primary-light: #fff0f4;
       --accent: #1971c2;
+      --accent-dark: #1864ab;
+      --accent-light: #e7f5ff;
       --success: #2b8a3e;
       --success-light: #ebfbee;
       --bg: #f8f9fa;
@@ -32,10 +34,11 @@
       position: sticky;
       top: 0;
       z-index: 1000;
-      background: linear-gradient(135deg, #d9480f, #f76707);
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
       padding: 12px 16px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+      transition: background 0.35s ease;
     }
     .header-top {
       display: flex;
@@ -52,12 +55,12 @@
       font-size: 28px;
       font-weight: 900;
       letter-spacing: 0.03em;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.22);
     }
     .pref-banner-sub {
       font-size: 12px;
       font-weight: 600;
-      opacity: 0.92;
+      opacity: 0.94;
       margin-top: 2px;
     }
     .header-actions {
@@ -78,7 +81,7 @@
     .btn-header:active { transform: scale(0.96); }
     .rank-bar {
       margin-top: 8px;
-      background: rgba(0,0,0,0.18);
+      background: rgba(0,0,0,0.2);
       border-radius: 999px;
       padding: 4px 10px;
       font-size: 11px;
@@ -99,6 +102,10 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.06);
       border: 1px solid var(--border);
     }
+    .card.side-section {
+      border: 2px solid var(--accent);
+      background: #f8fbff;
+    }
     .card-title {
       font-size: 16px;
       font-weight: 800;
@@ -113,6 +120,9 @@
       font-size: 11px;
       padding: 2px 8px;
       border-radius: 999px;
+    }
+    .step-badge.side {
+      background: var(--accent);
     }
     .hidden { display: none !important; }
     .btn {
@@ -137,6 +147,23 @@
       border: 1.5px solid var(--border);
     }
     .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; }
+    .divider-label {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 18px 0 12px;
+      position: relative;
+    }
+    .divider-label::before, .divider-label::after {
+      content: "";
+      display: inline-block;
+      width: 24%;
+      height: 1px;
+      background: var(--border);
+      vertical-align: middle;
+      margin: 0 8px;
+    }
     .info-btn {
       display: inline-flex;
       align-items: center;
@@ -156,7 +183,7 @@
       vertical-align: middle;
       padding: 0;
     }
-    .info-btn:active { transform: scale(0.92); background: #e7f5ff; }
+    .info-btn:active { transform: scale(0.92); background: var(--accent-light); }
     input[type="text"], input[type="url"], input[type="password"], select {
       width: 100%;
       padding: 11px 12px;
@@ -272,7 +299,43 @@
     .pref-tile.side-selected {
       background: var(--accent);
       color: #fff;
-      border-color: #1864ab;
+      border-color: var(--accent-dark);
+    }
+    .side-volume-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .side-vol-item {
+      background: #fff;
+      border: 1px solid #b6d4fe;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .side-vol-btns {
+      display: flex;
+      gap: 4px;
+    }
+    .vol-btn {
+      border: 1px solid var(--border);
+      background: #f8f9fa;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vol-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent-dark);
     }
     #map {
       position: relative;
@@ -402,16 +465,9 @@
 
 <main>
   <section id="tab-survey">
-    <div class="card" id="introCard">
-      <div class="card-title">🗾 お土産マップ 調査フォーム</div>
-      <p style="font-size:13px; margin:0 0 10px; line-height:1.5;">
-        今いる駅・空港・道の駅で、<strong id="introPrefText">奈良県</strong>のお土産が置かれているかを10秒でチェック！
-      </p>
-      <button type="button" class="btn btn-outline btn-sm" id="otherPrefBtn">奈良県民以外の方はこちら（担当県を選ぶ）</button>
-    </div>
-
+    <!-- 共通：現在地・施設名 -->
     <div class="card">
-      <div class="card-title"><span class="step-badge">STEP 1</span> 今いる場所を選択</div>
+      <div class="card-title"><span class="step-badge">場所</span> 今いる場所を選択（上下の報告で共通）</div>
       <button type="button" class="btn btn-accent" id="gpsBtn">📍 GPSで近くのお店を探す</button>
       <div class="note" id="gpsStatus">主要駅・空港・道の駅・アンテナショップから近い順に表示します。</div>
       <div class="spot-list" id="spotList"></div>
@@ -420,8 +476,9 @@
       </div>
     </div>
 
+    <!-- 画面上部：担当県のお土産の有無の報告 -->
     <div class="card">
-      <div class="card-title"><span class="step-badge">STEP 2</span> <span id="step2PrefText">奈良県</span>のお土産はありましたか？</div>
+      <div class="card-title"><span class="step-badge">上部</span> <span id="step2PrefText">奈良県</span>のお土産はありましたか？</div>
       <div class="yn-grid">
         <button type="button" class="yn-btn yes" id="btnYes">⭕️ あった！<br><span style="font-size:11px;font-weight:600;">発見！</span></button>
         <button type="button" class="yn-btn no" id="btnNo">❌ なかった…<br><span style="font-size:11px;font-weight:600;">未開拓</span></button>
@@ -435,20 +492,25 @@
           <button type="button" class="btn btn-outline btn-sm" id="addSouvenirBtn">追加</button>
         </div>
       </div>
+
+      <button type="button" class="btn btn-primary" id="submitMainBtn" style="margin-top:14px;">🚀 担当県の報告を送信（+10pt〜）</button>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span class="step-badge">STEP 3</span> ついで報告（任意・1県 +10pt）</div>
-      <div class="note" style="margin:0 0 8px;">現地以外の「他県のお土産」を見かけたら、白地図からタップして教えてください！</div>
+    <div class="divider-label">または、別々に送信OK</div>
+
+    <!-- 画面下部：他の地域のお土産のついで調査（独立送信） -->
+    <div class="card side-section">
+      <div class="card-title"><span class="step-badge side">下部</span> ついで調査（他の地域のお土産）</div>
+      <div class="note" style="margin:0 0 8px;">同じお店で他県のお土産を見かけたら、白地図から選んで量も教えてください！（1県あたり +10pt）</div>
       <div class="tile-map-wrap">
         <div class="tile-map" id="sideTileMap"></div>
       </div>
-      <div class="note" id="sideSelectedText">選択中のついで県：なし</div>
+      <div class="note" id="sideSelectedText">選択中の他県：なし</div>
+      <div class="side-volume-list" id="sideVolumeList"></div>
+      <button type="button" class="btn btn-accent" id="submitSideBtn" style="margin-top:14px;">📦 ついで調査だけを送信（1県 +10pt）</button>
     </div>
 
     <input type="text" id="honeypot" class="hp-field" autocomplete="off" tabindex="-1">
-
-    <button type="button" class="btn btn-primary" id="submitBtn">🚀 調査結果を送信してポイントGET</button>
     <div class="note" style="text-align:center;">
       ポイント：報告 +10pt ／ 品名1件 +5pt ／ ついで1県 +10pt ／ 異なる5か所ごと +10pt
     </div>
@@ -520,7 +582,7 @@
 <div class="modal-backdrop hidden" id="prefModal">
   <div class="modal">
     <div class="card-title">担当県（リサーチ対象）を選択</div>
-    <div class="note" style="margin:0 0 8px;">白地図から都道府県をタップしてください。</div>
+    <div class="note" style="margin:0 0 8px;">白地図から都道府県をタップすると、ヘッダーの色とアイコンが切り替わります。</div>
     <div class="tile-map-wrap">
       <div class="tile-map" id="researchTileMap"></div>
     </div>
@@ -569,6 +631,56 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+const PREF_THEMES = {
+  '北海道': { icon: '🦀', color: '#005BAC', dark: '#003d75', light: '#e8f3ff' },
+  '青森県': { icon: '🍎', color: '#c92a2a', dark: '#941b1b', light: '#fff0f0' },
+  '岩手県': { icon: '🍜', color: '#2b594a', dark: '#1c3b31', light: '#eef6f3' },
+  '宮城県': { icon: '🌙', color: '#1b6b63', dark: '#114742', light: '#ecf7f6' },
+  '秋田県': { icon: '🐶', color: '#9c2c44', dark: '#6e1d2e', light: '#fceff2' },
+  '山形県': { icon: '🍒', color: '#b51d4c', dark: '#801235', light: '#fdf0f4' },
+  '福島県': { icon: '🍑', color: '#d6336c', dark: '#9e214d', light: '#fff0f6' },
+  '茨城県': { icon: '🫛', color: '#0068b7', dark: '#004982', light: '#ebf5ff' },
+  '栃木県': { icon: '🍓', color: '#2f9e44', dark: '#1e6e2e', light: '#ebfbee' },
+  '群馬県': { icon: '♨️', color: '#7048e8', dark: '#4e2db0', light: '#f3f0ff' },
+  '埼玉県': { icon: '🌾', color: '#0b7285', dark: '#074e5c', light: '#e3fafc' },
+  '千葉県': { icon: '🥜', color: '#0066b3', dark: '#00477d', light: '#e7f5ff' },
+  '東京都': { icon: '🗼', color: '#008c45', dark: '#006130', light: '#ebfbee' },
+  '神奈川県': { icon: '⚓', color: '#005aab', dark: '#003e78', light: '#e7f5ff' },
+  '新潟県': { icon: '🍚', color: '#c2255c', dark: '#8c1941', light: '#fff0f6' },
+  '富山県': { icon: '🏔️', color: '#1c7ed6', dark: '#145896', light: '#e7f5ff' },
+  '石川県': { icon: '✨', color: '#b8860b', dark: '#856006', light: '#fff9e6' },
+  '福井県': { icon: '🦖', color: '#1971c2', dark: '#114f8a', light: '#e7f5ff' },
+  '山梨県': { icon: '🍇', color: '#5f3dc4', dark: '#41288c', light: '#f3f0ff' },
+  '長野県': { icon: '⛰️', color: '#2b8a3e', dark: '#1d612b', light: '#ebfbee' },
+  '岐阜県': { icon: '🏯', color: '#2f6f4e', dark: '#1e4a33', light: '#eef7f2' },
+  '静岡県': { icon: '🗻', color: '#0b5cad', dark: '#073f78', light: '#e7f3ff' },
+  '愛知県': { icon: '🍤', color: '#8f1d2c', dark: '#63121d', light: '#fcf0f2' },
+  '三重県': { icon: '⛩️', color: '#0ca678', dark: '#087554', light: '#e6fcf5' },
+  '滋賀県': { icon: '🛶', color: '#1864ab', dark: '#0f4475', light: '#e7f5ff' },
+  '京都府': { icon: '🍵', color: '#6b3f8a', dark: '#49295f', light: '#f5effa' },
+  '大阪府': { icon: '🐙', color: '#0068b7', dark: '#004982', light: '#e7f5ff' },
+  '兵庫県': { icon: '🐮', color: '#0072bc', dark: '#005085', light: '#e7f5ff' },
+  '奈良県': { icon: '🦌', color: '#960032', dark: '#6b0024', light: '#fff0f4' },
+  '和歌山県': { icon: '🍊', color: '#e8590c', dark: '#a83e06', light: '#fff4e6' },
+  '鳥取県': { icon: '🐪', color: '#1c7ed6', dark: '#125694', light: '#e7f5ff' },
+  '島根県': { icon: '🐇', color: '#862e9c', dark: '#5e1f6e', light: '#f8f0fc' },
+  '岡山県': { icon: '🍑', color: '#d6336c', dark: '#9e214d', light: '#fff0f6' },
+  '広島県': { icon: '🍁', color: '#a61e4d', dark: '#751335', light: '#fff0f6' },
+  '山口県': { icon: '🐡', color: '#495057', dark: '#2b3035', light: '#f1f3f5' },
+  '徳島県': { icon: '🌀', color: '#1971c2', dark: '#114f8a', light: '#e7f5ff' },
+  '香川県': { icon: '🍜', color: '#5c940d', dark: '#3e6308', light: '#f4fce3' },
+  '愛媛県': { icon: '🍊', color: '#f08c00', dark: '#b36600', light: '#fff9db' },
+  '高知県': { icon: '🐟', color: '#c2255c', dark: '#8c1941', light: '#fff0f6' },
+  '福岡県': { icon: '🍜', color: '#0066b3', dark: '#00477d', light: '#e7f5ff' },
+  '佐賀県': { icon: '🏺', color: '#0b7285', dark: '#074e5c', light: '#e3fafc' },
+  '長崎県': { icon: '🍰', color: '#1864ab', dark: '#104475', light: '#e7f5ff' },
+  '熊本県': { icon: '🐻', color: '#c92a2a', dark: '#941b1b', light: '#fff5f5' },
+  '大分県': { icon: '♨️', color: '#d9480f', dark: '#9e3208', light: '#fff4e6' },
+  '宮崎県': { icon: '🥭', color: '#e67700', dark: '#a65400', light: '#fff9db' },
+  '鹿児島県': { icon: '🌋', color: '#343a40', dark: '#1a1d20', light: '#f1f3f5' },
+  '沖縄県': { icon: '🌺', color: '#c8102e', dark: '#8f0b20', light: '#fff0f2' }
+};
+
 const PREF_GRID = [
   ['北海道',10,1],
   ['青森',10,2],['岩手',10,3],['宮城',10,4],['秋田',9,3],['山形',9,4],['福島',10,5],
@@ -597,9 +709,9 @@ const SAMPLE_SPOTS = [
 const NARA_SOUVENIRS = ['柿の葉寿司', '大仏プリン', 'みむろ（最中）', '御城之口餅', '吉野葛・葛餅', '奈良漬', '赤膚焼', '茶筅', '蚊帳ふきん', '大和茶'];
 
 const DEMO_LOGS = [
-  { spotName: '奈良まほろば館（東京・新橋）', researchPref: '奈良県', found: true, items: ['柿の葉寿司','大仏プリン','奈良漬'], sidePrefs: [], lat: 35.6673, lng: 139.7586, createdAt: '2026-12-20T10:00:00Z', demo: true },
-  { spotName: '大阪駅（エキマルシェ）', researchPref: '奈良県', found: false, items: [], sidePrefs: ['京都府','兵庫県'], lat: 34.7025, lng: 135.4959, createdAt: '2026-12-22T14:00:00Z', demo: true },
-  { spotName: '博多駅 マイング', researchPref: '奈良県', found: false, items: [], sidePrefs: ['佐賀県','長崎県','熊本県'], lat: 33.5900, lng: 130.4207, createdAt: '2026-12-24T16:00:00Z', demo: true }
+  { type: 'main', spotName: '奈良まほろば館（東京・新橋）', researchPref: '奈良県', found: true, items: ['柿の葉寿司','大仏プリン','奈良漬'], sidePrefs: [], sideVolumes: {}, lat: 35.6673, lng: 139.7586, createdAt: '2026-12-20T10:00:00Z', demo: true },
+  { type: 'main', spotName: '大阪駅（エキマルシェ）', researchPref: '奈良県', found: false, items: [], sidePrefs: ['京都府','兵庫県'], sideVolumes: {'京都府':'多い','兵庫県':'普通'}, lat: 34.7025, lng: 135.4959, createdAt: '2026-12-22T14:00:00Z', demo: true },
+  { type: 'side', spotName: '博多駅 マイング', researchPref: '奈良県', found: null, items: [], sidePrefs: ['佐賀県','長崎県','熊本県'], sideVolumes: {'佐賀県':'少ない','長崎県':'多い','熊本県':'普通'}, lat: 33.5900, lng: 130.4207, createdAt: '2026-12-24T16:00:00Z', demo: true }
 ];
 
 const KEYS = {
@@ -618,6 +730,7 @@ let state = {
   found: null,
   selectedItems: [],
   sidePrefs: [],
+  sideVolumes: {},
   logs: JSON.parse(localStorage.getItem(KEYS.LOGS) || '[]'),
   sharedLogs: [],
   map: null,
@@ -645,15 +758,18 @@ function calcTotalPoints(logs) {
   const spots = new Set();
   const otherPrefs = new Set();
   logs.forEach(l => {
-    pts += 10;
-    if (l.found && Array.isArray(l.items)) pts += l.items.length * 5;
+    const isSideOnly = l.type === 'side';
+    if (!isSideOnly) {
+      pts += 10;
+      if (l.found && Array.isArray(l.items)) pts += l.items.length * 5;
+    }
     if (Array.isArray(l.sidePrefs)) {
       pts += l.sidePrefs.length * 10;
       l.sidePrefs.forEach(p => {
         if (p && p !== state.researchPref) otherPrefs.add(p);
       });
     }
-    if (l.researchPref && l.researchPref !== state.researchPref) {
+    if (!isSideOnly && l.researchPref && l.researchPref !== state.researchPref) {
       otherPrefs.add(l.researchPref);
     }
     if (l.spotName) spots.add(l.spotName.trim());
@@ -663,10 +779,17 @@ function calcTotalPoints(logs) {
   return { pts, spotCount: spots.size, bonusCount, otherPrefCount: otherPrefs.size };
 }
 
+function applyTheme(pref) {
+  const theme = PREF_THEMES[pref] || PREF_THEMES['奈良県'];
+  document.documentElement.style.setProperty('--primary', theme.color);
+  document.documentElement.style.setProperty('--primary-dark', theme.dark);
+  document.documentElement.style.setProperty('--primary-light', theme.light);
+  return theme;
+}
+
 function renderHeader() {
-  const icon = state.researchPref === '奈良県' ? '🦌 ' : '📍 ';
-  document.getElementById('headerPrefName').textContent = icon + state.researchPref;
-  document.getElementById('introPrefText').textContent = state.researchPref;
+  const theme = applyTheme(state.researchPref);
+  document.getElementById('headerPrefName').textContent = `${theme.icon} ${state.researchPref}`;
   document.getElementById('step2PrefText').textContent = state.researchPref;
   const { pts, spotCount, otherPrefCount } = calcTotalPoints(state.logs);
   const rank = getRank(pts, otherPrefCount);
@@ -675,6 +798,33 @@ function renderHeader() {
   document.getElementById('historyRank').textContent = rank;
   document.getElementById('historyPoints').textContent = `${pts} pt`;
   document.getElementById('historyOtherPrefCount').textContent = `担当県以外の調査実績：${otherPrefCount} 県`;
+}
+
+function renderSideVolumeList() {
+  const el = document.getElementById('sideVolumeList');
+  el.innerHTML = '';
+  state.sidePrefs.forEach(pref => {
+    const theme = PREF_THEMES[pref] || { icon: '📍' };
+    const currentVol = state.sideVolumes[pref] || '普通';
+    const row = document.createElement('div');
+    row.className = 'side-vol-item';
+    row.innerHTML = `<span><strong>${theme.icon} ${pref}</strong></span>`;
+    const btnGroup = document.createElement('div');
+    btnGroup.className = 'side-vol-btns';
+    ['少ない', '普通', '多い'].forEach(label => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vol-btn' + (currentVol === label ? ' active' : '');
+      b.textContent = label;
+      b.onclick = () => {
+        state.sideVolumes[pref] = label;
+        renderSideVolumeList();
+      };
+      btnGroup.appendChild(b);
+    });
+    row.appendChild(btnGroup);
+    el.appendChild(row);
+  });
 }
 
 function renderTileMap(containerId, mode) {
@@ -702,12 +852,15 @@ function renderTileMap(containerId, mode) {
       } else {
         if (state.sidePrefs.includes(name)) {
           state.sidePrefs = state.sidePrefs.filter(p => p !== name);
+          delete state.sideVolumes[name];
         } else {
           state.sidePrefs.push(name);
+          if (!state.sideVolumes[name]) state.sideVolumes[name] = '普通';
         }
         renderTileMap('sideTileMap', 'side');
+        renderSideVolumeList();
         document.getElementById('sideSelectedText').textContent =
-          '選択中のついで県：' + (state.sidePrefs.length ? state.sidePrefs.join('、') : 'なし');
+          '選択中の他県：' + (state.sidePrefs.length ? state.sidePrefs.join('、') : 'なし');
       }
     });
     el.appendChild(btn);
@@ -778,20 +931,22 @@ function allVisibleLogs() {
 
 function initOrUpdateMap() {
   const logs = allVisibleLogs();
-  const total = logs.length;
-  const foundCount = logs.filter(l => l.found).length;
+  const mainLogs = logs.filter(l => l.type !== 'side');
+  const foundCount = mainLogs.filter(l => l.found).length;
   const sideSet = new Set();
   logs.forEach(l => (l.sidePrefs || []).forEach(p => sideSet.add(p)));
 
-  document.getElementById('statTotal').textContent = total;
-  document.getElementById('statFoundRate').textContent = total ? Math.round((foundCount / total) * 100) + '%' : '0%';
+  document.getElementById('statTotal').textContent = logs.length;
+  document.getElementById('statFoundRate').textContent = mainLogs.length ? Math.round((foundCount / mainLogs.length) * 100) + '%' : '0%';
   document.getElementById('statSideCount').textContent = sideSet.size;
 
   const summary = {};
   logs.forEach(l => {
-    const p = l.researchPref || '奈良県';
-    if (!summary[p]) summary[p] = { found: 0, notFound: 0, side: 0 };
-    if (l.found) summary[p].found += 1; else summary[p].notFound += 1;
+    if (l.type !== 'side') {
+      const p = l.researchPref || '奈良県';
+      if (!summary[p]) summary[p] = { found: 0, notFound: 0, side: 0 };
+      if (l.found) summary[p].found += 1; else summary[p].notFound += 1;
+    }
     (l.sidePrefs || []).forEach(sp => {
       if (!summary[sp]) summary[sp] = { found: 0, notFound: 0, side: 0 };
       summary[sp].side += 1;
@@ -822,9 +977,13 @@ function initOrUpdateMap() {
   state.markerLayer.clearLayers();
   logs.forEach(l => {
     if (typeof l.lat === 'number' && typeof l.lng === 'number') {
-      const color = l.found ? '#2b8a3e' : '#c92a2a';
+      const isSide = l.type === 'side';
+      const color = isSide ? '#1971c2' : (l.found ? '#2b8a3e' : '#c92a2a');
+      const label = isSide
+        ? `ついで報告：${(l.sidePrefs || []).join('、')}`
+        : `${l.researchPref}：${l.found ? 'あった！' : 'なかった'}`;
       L.circleMarker([l.lat, l.lng], { radius: 8, color, fillColor: color, fillOpacity: 0.75 })
-        .bindPopup(`<b>${l.spotName || '無名スポット'}</b><br>${l.researchPref}：${l.found ? 'あった！' : 'なかった'}${l.items?.length ? '<br>品名：' + l.items.join('、') : ''}`)
+        .bindPopup(`<b>${l.spotName || '無名スポット'}</b><br>${label}${l.items?.length ? '<br>品名：' + l.items.join('、') : ''}`)
         .addTo(state.markerLayer);
     }
   });
@@ -837,24 +996,39 @@ function renderHistory() {
     el.textContent = 'まだ投稿がありません。';
     return;
   }
-  el.innerHTML = state.logs.map(l => `
-    <div style="border-bottom:1px solid #eee;padding:8px 0;font-size:13px;">
+  el.innerHTML = state.logs.map(l => {
+    if (l.type === 'side') {
+      const vols = (l.sidePrefs || []).map(p => `${p}(${l.sideVolumes?.[p] || '普通'})`).join('、');
+      return `<div style="border-bottom:1px solid #eee;padding:8px 0;font-size:13px;">
+        <strong>${l.spotName}</strong>（<span style="color:#1971c2;font-weight:700;">ついで調査</span>）<br>
+        <span style="color:#6c757d;">発見県：${vols}</span>
+      </div>`;
+    }
+    return `<div style="border-bottom:1px solid #eee;padding:8px 0;font-size:13px;">
       <strong>${l.spotName}</strong>（${l.researchPref}：${l.found ? 'あった' : 'なかった'}）<br>
-      <span style="color:#6c757d;">${l.items?.length ? '品名: ' + l.items.join('、') + ' ／ ' : ''}${l.sidePrefs?.length ? 'ついで: ' + l.sidePrefs.join('、') : ''}</span>
-    </div>
-  `).join('');
+      <span style="color:#6c757d;">${l.items?.length ? '品名: ' + l.items.join('、') : '品名登録なし'}</span>
+    </div>`;
+  }).join('');
+}
+
+async function sendToGas(entry) {
+  const gasUrl = localStorage.getItem(KEYS.GAS_URL);
+  const passcode = localStorage.getItem(KEYS.PASSCODE);
+  if (!gasUrl) return;
+  try {
+    await fetch(gasUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ ...entry, passcode })
+    });
+  } catch (e) { console.warn('GAS send failed:', e); }
 }
 
 document.getElementById('openPrefModalBtn').onclick = () => {
   renderTileMap('researchTileMap', 'research');
   document.getElementById('prefModal').classList.remove('hidden');
 };
-document.getElementById('otherPrefBtn').onclick = () => {
-  renderTileMap('researchTileMap', 'research');
-  document.getElementById('prefModal').classList.remove('hidden');
-};
 document.getElementById('closePrefModalBtn').onclick = () => document.getElementById('prefModal').classList.add('hidden');
-
 document.getElementById('openRankInfoBtn').onclick = () => document.getElementById('rankInfoModal').classList.remove('hidden');
 document.getElementById('closeRankInfoBtn').onclick = () => document.getElementById('rankInfoModal').classList.add('hidden');
 
@@ -910,10 +1084,11 @@ document.getElementById('addSouvenirBtn').onclick = () => {
   }
 };
 
-document.getElementById('submitBtn').onclick = async () => {
+// 上部：担当県の報告を単独送信
+document.getElementById('submitMainBtn').onclick = async () => {
   if (document.getElementById('honeypot').value) return;
   const spotName = document.getElementById('spotNameInput').value.trim();
-  if (!spotName) return alert('施設名を選択または入力してください。');
+  if (!spotName) return alert('上部の「場所」で施設名を選択または入力してください。');
   if (state.found === null) return alert('「あった！」「なかった…」を選んでください。');
 
   const before = calcTotalPoints(state.logs);
@@ -921,12 +1096,14 @@ document.getElementById('submitBtn').onclick = async () => {
   localStorage.setItem(KEYS.CLIENT_ID, clientId);
 
   const entry = {
+    type: 'main',
     clientId,
     researchPref: state.researchPref,
     spotName,
     found: state.found,
     items: state.found ? [...state.selectedItems] : [],
-    sidePrefs: [...state.sidePrefs],
+    sidePrefs: [],
+    sideVolumes: {},
     lat: state.selectedSpot?.lat ?? state.currentLat ?? null,
     lng: state.selectedSpot?.lng ?? state.currentLng ?? null,
     createdAt: new Date().toISOString()
@@ -934,31 +1111,18 @@ document.getElementById('submitBtn').onclick = async () => {
 
   state.logs.unshift(entry);
   localStorage.setItem(KEYS.LOGS, JSON.stringify(state.logs));
-
-  const gasUrl = localStorage.getItem(KEYS.GAS_URL);
-  const passcode = localStorage.getItem(KEYS.PASSCODE);
-  if (gasUrl) {
-    try {
-      await fetch(gasUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ ...entry, passcode })
-      });
-    } catch (e) { console.warn('GAS send failed:', e); }
-  }
+  await sendToGas(entry);
 
   const after = calcTotalPoints(state.logs);
   const gained = after.pts - before.pts;
   const itemPt = entry.items.length * 5;
-  const sidePt = entry.sidePrefs.length * 10;
   const bonusPt = (after.bonusCount - before.bonusCount) * 10;
 
   document.getElementById('resultBreakdown').innerHTML = `
-    <div><strong>今回の獲得：+${gained} pt</strong></div>
+    <div><strong>担当県の報告：+${gained} pt</strong></div>
     <ul style="margin:6px 0 0 18px;padding:0;">
       <li>報告ポイント：+10 pt</li>
       <li>品名登録（${entry.items.length}件）：+${itemPt} pt</li>
-      <li>ついで報告（${entry.sidePrefs.length}県）：+${sidePt} pt</li>
       ${bonusPt ? `<li><strong>異なる5か所ボーナス：+${bonusPt} pt</strong></li>` : ''}
     </ul>
     <div style="margin-top:8px;">累計：<strong>${after.pts} pt</strong>（${getRank(after.pts, after.otherPrefCount)}）</div>
@@ -967,12 +1131,61 @@ document.getElementById('submitBtn').onclick = async () => {
 
   state.found = null;
   state.selectedItems = [];
-  state.sidePrefs = [];
   document.getElementById('btnYes').classList.remove('active');
   document.getElementById('btnNo').classList.remove('active');
   document.getElementById('souvenirArea').classList.add('hidden');
-  document.getElementById('sideSelectedText').textContent = '選択中のついで県：なし';
+  renderHeader();
+  renderHistory();
+};
+
+// 下部：ついで調査を単独送信
+document.getElementById('submitSideBtn').onclick = async () => {
+  if (document.getElementById('honeypot').value) return;
+  const spotName = document.getElementById('spotNameInput').value.trim();
+  if (!spotName) return alert('上部の「場所」で施設名を選択または入力してください。');
+  if (!state.sidePrefs.length) return alert('白地図から見つかった他県を1つ以上選んでください。');
+
+  const before = calcTotalPoints(state.logs);
+  const clientId = localStorage.getItem(KEYS.CLIENT_ID) || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+  localStorage.setItem(KEYS.CLIENT_ID, clientId);
+
+  const entry = {
+    type: 'side',
+    clientId,
+    researchPref: state.researchPref,
+    spotName,
+    found: null,
+    items: [],
+    sidePrefs: [...state.sidePrefs],
+    sideVolumes: { ...state.sideVolumes },
+    lat: state.selectedSpot?.lat ?? state.currentLat ?? null,
+    lng: state.selectedSpot?.lng ?? state.currentLng ?? null,
+    createdAt: new Date().toISOString()
+  };
+
+  state.logs.unshift(entry);
+  localStorage.setItem(KEYS.LOGS, JSON.stringify(state.logs));
+  await sendToGas(entry);
+
+  const after = calcTotalPoints(state.logs);
+  const gained = after.pts - before.pts;
+  const bonusPt = (after.bonusCount - before.bonusCount) * 10;
+
+  document.getElementById('resultBreakdown').innerHTML = `
+    <div><strong>ついで調査の報告：+${gained} pt</strong></div>
+    <ul style="margin:6px 0 0 18px;padding:0;">
+      <li>他県報告（${entry.sidePrefs.length}県）：+${entry.sidePrefs.length * 10} pt</li>
+      ${bonusPt ? `<li><strong>異なる5か所ボーナス：+${bonusPt} pt</strong></li>` : ''}
+    </ul>
+    <div style="margin-top:8px;">累計：<strong>${after.pts} pt</strong>（${getRank(after.pts, after.otherPrefCount)}）</div>
+  `;
+  document.getElementById('resultModal').classList.remove('hidden');
+
+  state.sidePrefs = [];
+  state.sideVolumes = {};
+  document.getElementById('sideSelectedText').textContent = '選択中の他県：なし';
   renderTileMap('sideTileMap', 'side');
+  renderSideVolumeList();
   renderHeader();
   renderHistory();
 };
@@ -1005,10 +1218,14 @@ function downloadFile(filename, content, type) {
   URL.revokeObjectURL(url);
 }
 document.getElementById('exportCsvBtn').onclick = () => {
-  const header = 'createdAt,researchPref,spotName,found,items,sidePrefs,lat,lng\n';
+  const header = 'createdAt,type,researchPref,spotName,found,items,sidePrefs,sideVolumes,lat,lng\n';
   const rows = state.logs.map(l =>
-    [l.createdAt, l.researchPref, `"${(l.spotName||'').replace(/"/g,'""')}"`, l.found ? 1 : 0,
-     `"${(l.items||[]).join('/')}"`, `"${(l.sidePrefs||[]).join('/')}"`, l.lat ?? '', l.lng ?? ''].join(',')
+    [l.createdAt, l.type || 'main', l.researchPref, `"${(l.spotName||'').replace(/"/g,'""')}"`,
+     l.found === null ? '' : (l.found ? 1 : 0),
+     `"${(l.items||[]).join('/')}"`,
+     `"${(l.sidePrefs||[]).join('/')}"`,
+     `"${(l.sidePrefs||[]).map(p => p + ':' + (l.sideVolumes?.[p]||'普通')).join('/')}"`,
+     l.lat ?? '', l.lng ?? ''].join(',')
   ).join('\n');
   downloadFile('omiyage_logs.csv', '\uFEFF' + header + rows, 'text/csv;charset=utf-8;');
 };
