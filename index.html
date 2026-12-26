@@ -36,7 +36,7 @@
       z-index: 1000;
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
-      padding: 12px 16px;
+      padding: 10px 14px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.18);
       transition: background 0.35s ease;
     }
@@ -52,16 +52,33 @@
       line-height: 1.15;
     }
     .pref-banner-name {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 900;
       letter-spacing: 0.03em;
       text-shadow: 0 1px 3px rgba(0,0,0,0.22);
     }
     .pref-banner-sub {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       opacity: 0.94;
       margin-top: 2px;
+    }
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .researcher-name {
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(0,0,0,0.22);
+      padding: 2px 8px;
+      border-radius: 999px;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .header-actions {
       display: flex;
@@ -73,8 +90,8 @@
       color: #fff;
       border: 1px solid rgba(255,255,255,0.45);
       border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 12px;
+      padding: 5px 10px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -121,9 +138,7 @@
       padding: 2px 8px;
       border-radius: 999px;
     }
-    .step-badge.side {
-      background: var(--accent);
-    }
+    .step-badge.side { background: var(--accent); }
     .hidden { display: none !important; }
     .btn {
       width: 100%;
@@ -146,14 +161,13 @@
       color: var(--text);
       border: 1.5px solid var(--border);
     }
-    .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; width: auto; }
     .divider-label {
       text-align: center;
       font-size: 12px;
       font-weight: 800;
       color: var(--muted);
       margin: 18px 0 12px;
-      position: relative;
     }
     .divider-label::before, .divider-label::after {
       content: "";
@@ -180,7 +194,6 @@
       font-family: Georgia, serif;
       cursor: pointer;
       margin-left: 6px;
-      vertical-align: middle;
       padding: 0;
     }
     .info-btn:active { transform: scale(0.92); background: var(--accent-light); }
@@ -272,10 +285,10 @@
     }
     .tile-map {
       display: grid;
-      grid-template-columns: repeat(12, minmax(26px, 1fr));
+      grid-template-columns: repeat(12, minmax(30px, 1fr));
       grid-auto-rows: 34px;
       gap: 3px;
-      min-width: 340px;
+      min-width: 396px;
     }
     .pref-tile {
       border: 1px solid #ced4da;
@@ -288,7 +301,13 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      padding: 0;
+      padding: 0 1px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .pref-tile.long-name {
+      font-size: 8.5px;
+      letter-spacing: -0.05em;
     }
     .pref-tile:hover { background: #e9ecef; }
     .pref-tile.selected {
@@ -346,6 +365,29 @@
       border: 1px solid var(--border);
       background: #e9ecef;
     }
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: #f8f9fa;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -372,6 +414,15 @@
       text-align: left;
     }
     th { background: #f1f3f5; font-size: 12px; }
+    .history-row {
+      border-bottom: 1px solid #eee;
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+    }
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -452,9 +503,12 @@
       <div class="pref-banner-name" id="headerPrefName">🦌 奈良県</div>
       <div class="pref-banner-sub">お土産をリサーチ中</div>
     </div>
-    <div class="header-actions">
-      <button type="button" class="btn-header" id="openPrefModalBtn">担当県を変更</button>
-      <button type="button" class="btn-header" id="openSettingsBtn">⚙️</button>
+    <div class="header-right">
+      <div class="researcher-name" id="headerResearcherName">ゲスト調査員</div>
+      <div class="header-actions">
+        <button type="button" class="btn-header" id="openPrefModalBtn">担当県を変更</button>
+        <button type="button" class="btn-header" id="openSettingsBtn">⚙️</button>
+      </div>
     </div>
   </div>
   <div class="rank-bar">
@@ -465,7 +519,6 @@
 
 <main>
   <section id="tab-survey">
-    <!-- 共通：現在地・施設名 -->
     <div class="card">
       <div class="card-title"><span class="step-badge">場所</span> 今いる場所を選択（上下の報告で共通）</div>
       <button type="button" class="btn btn-accent" id="gpsBtn">📍 GPSで近くのお店を探す</button>
@@ -476,7 +529,6 @@
       </div>
     </div>
 
-    <!-- 画面上部：担当県のお土産の有無の報告 -->
     <div class="card">
       <div class="card-title"><span class="step-badge">上部</span> <span id="step2PrefText">奈良県</span>のお土産はありましたか？</div>
       <div class="yn-grid">
@@ -498,7 +550,6 @@
 
     <div class="divider-label">または、別々に送信OK</div>
 
-    <!-- 画面下部：他の地域のお土産のついで調査（独立送信） -->
     <div class="card side-section">
       <div class="card-title"><span class="step-badge side">下部</span> ついで調査（他の地域のお土産）</div>
       <div class="note" style="margin:0 0 8px;">同じお店で他県のお土産を見かけたら、白地図から選んで量も教えてください！（1県あたり +10pt）</div>
@@ -533,6 +584,11 @@
         </div>
       </div>
       <div id="map"></div>
+      <div class="map-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#2b8a3e;"></span>発見（あった）</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#c92a2a;"></span>未開拓（なかった）</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#1971c2;"></span>ついで調査（他県発見）</span>
+      </div>
       <div id="mapFallback" class="hidden note" style="margin-top:8px;">
         ※地図タイルを読み込めないため、下の都道府県別集計テーブルで表示しています。
       </div>
@@ -567,7 +623,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title">📝 自分の投稿履歴</div>
+      <div class="card-title">📝 自分の投稿履歴（後から修正OK）</div>
       <div id="historyList" class="note">まだ投稿がありません。</div>
     </div>
   </section>
@@ -607,8 +663,10 @@
 
 <div class="modal-backdrop hidden" id="settingsModal">
   <div class="modal">
-    <div class="card-title">⚙️ 招待制データ送信設定（GAS）</div>
-    <div class="note" style="margin:0 0 10px;">未設定のままでも端末内（localStorage）に保存され、CSV/JSON出力できます。</div>
+    <div class="card-title">⚙️ 設定（調査員名・GAS連携）</div>
+    <label style="font-size:12px;font-weight:700;">調査員の名前（右上に表示）</label>
+    <input type="text" id="researcherNameInput" placeholder="例：ほんだ（いつでも変更可）" style="margin:4px 0 12px;">
+    <div class="note" style="margin:0 0 8px;">以下は招待制データ送信（GAS）用です。未設定でも端末内に保存されます。</div>
     <label style="font-size:12px;font-weight:700;">GAS WebアプリURL</label>
     <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin:4px 0 10px;">
     <label style="font-size:12px;font-weight:700;">合言葉（パスコード）</label>
@@ -616,6 +674,32 @@
     <div style="display:flex;gap:8px;">
       <button type="button" class="btn btn-primary" id="saveSettingsBtn">保存</button>
       <button type="button" class="btn btn-outline" id="closeSettingsBtn">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="editLogModal">
+  <div class="modal">
+    <div class="card-title">✏️ リサーチ結果を修正</div>
+    <div class="note" style="margin:0 0 10px;">※ポイントは初期登録時のまま変更されません。</div>
+    <label style="font-size:12px;font-weight:700;">施設名</label>
+    <input type="text" id="editSpotName" style="margin:4px 0 10px;">
+    <div id="editMainFields">
+      <label style="font-size:12px;font-weight:700;">発見状況</label>
+      <select id="editFoundSelect" style="margin:4px 0 10px;">
+        <option value="true">あった！（発見）</option>
+        <option value="false">なかった…（未開拓）</option>
+      </select>
+      <label style="font-size:12px;font-weight:700;">品名（読点「、」または「,」区切り）</label>
+      <input type="text" id="editItemsInput" placeholder="例：柿の葉寿司、大仏プリン" style="margin:4px 0 10px;">
+    </div>
+    <div id="editSideFields" class="hidden">
+      <label style="font-size:12px;font-weight:700;">他県リスト（読点「、」または「,」区切り）</label>
+      <input type="text" id="editSidePrefsInput" placeholder="例：京都府、兵庫県" style="margin:4px 0 10px;">
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-primary" id="saveEditLogBtn">保存</button>
+      <button type="button" class="btn btn-outline" id="closeEditLogBtn">キャンセル</button>
     </div>
   </div>
 </div>
@@ -673,7 +757,7 @@ const PREF_THEMES = {
   '高知県': { icon: '🐟', color: '#c2255c', dark: '#8c1941', light: '#fff0f6' },
   '福岡県': { icon: '🍜', color: '#0066b3', dark: '#00477d', light: '#e7f5ff' },
   '佐賀県': { icon: '🏺', color: '#0b7285', dark: '#074e5c', light: '#e3fafc' },
-  '長崎県': { icon: '🍰', color: '#1864ab', dark: '#104475', light: '#e7f5ff' },
+  '長崎県': { icon: '⛪', color: '#1864ab', dark: '#104475', light: '#e7f5ff' },
   '熊本県': { icon: '🐻', color: '#c92a2a', dark: '#941b1b', light: '#fff5f5' },
   '大分県': { icon: '♨️', color: '#d9480f', dark: '#9e3208', light: '#fff4e6' },
   '宮崎県': { icon: '🥭', color: '#e67700', dark: '#a65400', light: '#fff9db' },
@@ -716,6 +800,7 @@ const DEMO_LOGS = [
 
 const KEYS = {
   PREF: 'omiyage_research_pref_v2',
+  NAME: 'omiyage_researcher_name_v2',
   LOGS: 'omiyage_logs_v2',
   GAS_URL: 'omiyage_gas_url_v2',
   PASSCODE: 'omiyage_passcode_v2',
@@ -724,6 +809,7 @@ const KEYS = {
 
 let state = {
   researchPref: localStorage.getItem(KEYS.PREF) || '奈良県',
+  researcherName: localStorage.getItem(KEYS.NAME) || 'ゲスト調査員',
   selectedSpot: null,
   currentLat: null,
   currentLng: null,
@@ -733,6 +819,7 @@ let state = {
   sideVolumes: {},
   logs: JSON.parse(localStorage.getItem(KEYS.LOGS) || '[]'),
   sharedLogs: [],
+  editingIndex: null,
   map: null,
   markerLayer: null
 };
@@ -753,25 +840,26 @@ function getRank(pts, otherPrefCount) {
   return 'レギュラー調査員';
 }
 
+// ポイントは初期登録時のログ値（awardedPoints）を優先して合計する
 function calcTotalPoints(logs) {
   let pts = 0;
   const spots = new Set();
   const otherPrefs = new Set();
   logs.forEach(l => {
     const isSideOnly = l.type === 'side';
-    if (!isSideOnly) {
-      pts += 10;
-      if (l.found && Array.isArray(l.items)) pts += l.items.length * 5;
+    if (typeof l.awardedPoints === 'number') {
+      pts += l.awardedPoints;
+    } else {
+      if (!isSideOnly) {
+        pts += 10;
+        if (l.found && Array.isArray(l.items)) pts += l.items.length * 5;
+      }
+      if (Array.isArray(l.sidePrefs)) pts += l.sidePrefs.length * 10;
     }
     if (Array.isArray(l.sidePrefs)) {
-      pts += l.sidePrefs.length * 10;
-      l.sidePrefs.forEach(p => {
-        if (p && p !== state.researchPref) otherPrefs.add(p);
-      });
+      l.sidePrefs.forEach(p => { if (p && p !== state.researchPref) otherPrefs.add(p); });
     }
-    if (!isSideOnly && l.researchPref && l.researchPref !== state.researchPref) {
-      otherPrefs.add(l.researchPref);
-    }
+    if (!isSideOnly && l.researchPref && l.researchPref !== state.researchPref) otherPrefs.add(l.researchPref);
     if (l.spotName) spots.add(l.spotName.trim());
   });
   const bonusCount = Math.floor(spots.size / 5);
@@ -790,6 +878,7 @@ function applyTheme(pref) {
 function renderHeader() {
   const theme = applyTheme(state.researchPref);
   document.getElementById('headerPrefName').textContent = `${theme.icon} ${state.researchPref}`;
+  document.getElementById('headerResearcherName').textContent = state.researcherName || 'ゲスト調査員';
   document.getElementById('step2PrefText').textContent = state.researchPref;
   const { pts, spotCount, otherPrefCount } = calcTotalPoints(state.logs);
   const rank = getRank(pts, otherPrefCount);
@@ -834,10 +923,10 @@ function renderTileMap(containerId, mode) {
     const name = fullPref(shortName);
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'pref-tile';
+    btn.className = 'pref-tile' + (shortName.length >= 3 ? ' long-name' : '');
     btn.style.gridColumn = col + 1;
     btn.style.gridRow = row;
-    btn.textContent = shortName.slice(0, 2);
+    btn.textContent = shortName;
     btn.title = name;
     if (mode === 'research' && state.researchPref === name) btn.classList.add('selected');
     if (mode === 'side' && state.sidePrefs.includes(name)) btn.classList.add('side-selected');
@@ -996,20 +1085,72 @@ function renderHistory() {
     el.textContent = 'まだ投稿がありません。';
     return;
   }
-  el.innerHTML = state.logs.map(l => {
+  el.innerHTML = '';
+  state.logs.forEach((l, idx) => {
+    const row = document.createElement('div');
+    row.className = 'history-row';
+    const info = document.createElement('div');
     if (l.type === 'side') {
       const vols = (l.sidePrefs || []).map(p => `${p}(${l.sideVolumes?.[p] || '普通'})`).join('、');
-      return `<div style="border-bottom:1px solid #eee;padding:8px 0;font-size:13px;">
-        <strong>${l.spotName}</strong>（<span style="color:#1971c2;font-weight:700;">ついで調査</span>）<br>
-        <span style="color:#6c757d;">発見県：${vols}</span>
-      </div>`;
+      info.innerHTML = `<strong>${l.spotName}</strong>（<span style="color:#1971c2;font-weight:700;">ついで調査</span>）<br><span style="color:#6c757d;">発見県：${vols}</span>`;
+    } else {
+      info.innerHTML = `<strong>${l.spotName}</strong>（${l.researchPref}：${l.found ? 'あった' : 'なかった'}）<br><span style="color:#6c757d;">${l.items?.length ? '品名: ' + l.items.join('、') : '品名登録なし'}</span>`;
     }
-    return `<div style="border-bottom:1px solid #eee;padding:8px 0;font-size:13px;">
-      <strong>${l.spotName}</strong>（${l.researchPref}：${l.found ? 'あった' : 'なかった'}）<br>
-      <span style="color:#6c757d;">${l.items?.length ? '品名: ' + l.items.join('、') : '品名登録なし'}</span>
-    </div>`;
-  }).join('');
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'btn btn-outline btn-sm';
+    editBtn.textContent = '編集';
+    editBtn.onclick = () => openEditModal(idx);
+    row.appendChild(info);
+    row.appendChild(editBtn);
+    el.appendChild(row);
+  });
 }
+
+function openEditModal(idx) {
+  state.editingIndex = idx;
+  const log = state.logs[idx];
+  document.getElementById('editSpotName').value = log.spotName || '';
+  const isSide = log.type === 'side';
+  document.getElementById('editMainFields').classList.toggle('hidden', isSide);
+  document.getElementById('editSideFields').classList.toggle('hidden', !isSide);
+  if (isSide) {
+    document.getElementById('editSidePrefsInput').value = (log.sidePrefs || []).join('、');
+  } else {
+    document.getElementById('editFoundSelect').value = log.found ? 'true' : 'false';
+    document.getElementById('editItemsInput').value = (log.items || []).join('、');
+  }
+  document.getElementById('editLogModal').classList.remove('hidden');
+}
+
+document.getElementById('saveEditLogBtn').onclick = () => {
+  const idx = state.editingIndex;
+  if (idx === null || !state.logs[idx]) return;
+  const log = state.logs[idx];
+  // 初期付与ポイントを固定化（未記録の過去データなら編集前の値を確定）
+  if (typeof log.awardedPoints !== 'number') {
+    log.awardedPoints = log.type === 'side'
+      ? (log.sidePrefs?.length || 0) * 10
+      : 10 + (log.found ? (log.items?.length || 0) * 5 : 0);
+  }
+  log.spotName = document.getElementById('editSpotName').value.trim() || log.spotName;
+  if (log.type === 'side') {
+    const prefs = document.getElementById('editSidePrefsInput').value
+      .split(/[、,]/).map(s => s.trim()).filter(Boolean);
+    log.sidePrefs = prefs;
+  } else {
+    log.found = document.getElementById('editFoundSelect').value === 'true';
+    log.items = log.found
+      ? document.getElementById('editItemsInput').value.split(/[、,]/).map(s => s.trim()).filter(Boolean)
+      : [];
+  }
+  log.updatedAt = new Date().toISOString();
+  localStorage.setItem(KEYS.LOGS, JSON.stringify(state.logs));
+  document.getElementById('editLogModal').classList.add('hidden');
+  renderHistory();
+  renderHeader();
+};
+document.getElementById('closeEditLogBtn').onclick = () => document.getElementById('editLogModal').classList.add('hidden');
 
 async function sendToGas(entry) {
   const gasUrl = localStorage.getItem(KEYS.GAS_URL);
@@ -1033,15 +1174,20 @@ document.getElementById('openRankInfoBtn').onclick = () => document.getElementBy
 document.getElementById('closeRankInfoBtn').onclick = () => document.getElementById('rankInfoModal').classList.add('hidden');
 
 document.getElementById('openSettingsBtn').onclick = () => {
+  document.getElementById('researcherNameInput').value = state.researcherName === 'ゲスト調査員' ? '' : state.researcherName;
   document.getElementById('gasUrlInput').value = localStorage.getItem(KEYS.GAS_URL) || '';
   document.getElementById('passcodeInput').value = localStorage.getItem(KEYS.PASSCODE) || '';
   document.getElementById('settingsModal').classList.remove('hidden');
 };
 document.getElementById('closeSettingsBtn').onclick = () => document.getElementById('settingsModal').classList.add('hidden');
 document.getElementById('saveSettingsBtn').onclick = () => {
+  const nameVal = document.getElementById('researcherNameInput').value.trim();
+  state.researcherName = nameVal || 'ゲスト調査員';
+  localStorage.setItem(KEYS.NAME, state.researcherName);
   localStorage.setItem(KEYS.GAS_URL, document.getElementById('gasUrlInput').value.trim());
   localStorage.setItem(KEYS.PASSCODE, document.getElementById('passcodeInput').value.trim());
   document.getElementById('settingsModal').classList.add('hidden');
+  renderHeader();
 };
 
 document.getElementById('gpsBtn').onclick = () => {
@@ -1084,7 +1230,6 @@ document.getElementById('addSouvenirBtn').onclick = () => {
   }
 };
 
-// 上部：担当県の報告を単独送信
 document.getElementById('submitMainBtn').onclick = async () => {
   if (document.getElementById('honeypot').value) return;
   const spotName = document.getElementById('spotNameInput').value.trim();
@@ -1094,16 +1239,20 @@ document.getElementById('submitMainBtn').onclick = async () => {
   const before = calcTotalPoints(state.logs);
   const clientId = localStorage.getItem(KEYS.CLIENT_ID) || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
   localStorage.setItem(KEYS.CLIENT_ID, clientId);
+  const items = state.found ? [...state.selectedItems] : [];
+  const awardedPoints = 10 + items.length * 5;
 
   const entry = {
     type: 'main',
     clientId,
+    researcherName: state.researcherName,
     researchPref: state.researchPref,
     spotName,
     found: state.found,
-    items: state.found ? [...state.selectedItems] : [],
+    items,
     sidePrefs: [],
     sideVolumes: {},
+    awardedPoints,
     lat: state.selectedSpot?.lat ?? state.currentLat ?? null,
     lng: state.selectedSpot?.lng ?? state.currentLng ?? null,
     createdAt: new Date().toISOString()
@@ -1115,14 +1264,13 @@ document.getElementById('submitMainBtn').onclick = async () => {
 
   const after = calcTotalPoints(state.logs);
   const gained = after.pts - before.pts;
-  const itemPt = entry.items.length * 5;
   const bonusPt = (after.bonusCount - before.bonusCount) * 10;
 
   document.getElementById('resultBreakdown').innerHTML = `
     <div><strong>担当県の報告：+${gained} pt</strong></div>
     <ul style="margin:6px 0 0 18px;padding:0;">
       <li>報告ポイント：+10 pt</li>
-      <li>品名登録（${entry.items.length}件）：+${itemPt} pt</li>
+      <li>品名登録（${entry.items.length}件）：+${entry.items.length * 5} pt</li>
       ${bonusPt ? `<li><strong>異なる5か所ボーナス：+${bonusPt} pt</strong></li>` : ''}
     </ul>
     <div style="margin-top:8px;">累計：<strong>${after.pts} pt</strong>（${getRank(after.pts, after.otherPrefCount)}）</div>
@@ -1138,7 +1286,6 @@ document.getElementById('submitMainBtn').onclick = async () => {
   renderHistory();
 };
 
-// 下部：ついで調査を単独送信
 document.getElementById('submitSideBtn').onclick = async () => {
   if (document.getElementById('honeypot').value) return;
   const spotName = document.getElementById('spotNameInput').value.trim();
@@ -1148,16 +1295,19 @@ document.getElementById('submitSideBtn').onclick = async () => {
   const before = calcTotalPoints(state.logs);
   const clientId = localStorage.getItem(KEYS.CLIENT_ID) || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
   localStorage.setItem(KEYS.CLIENT_ID, clientId);
+  const awardedPoints = state.sidePrefs.length * 10;
 
   const entry = {
     type: 'side',
     clientId,
+    researcherName: state.researcherName,
     researchPref: state.researchPref,
     spotName,
     found: null,
     items: [],
     sidePrefs: [...state.sidePrefs],
     sideVolumes: { ...state.sideVolumes },
+    awardedPoints,
     lat: state.selectedSpot?.lat ?? state.currentLat ?? null,
     lng: state.selectedSpot?.lng ?? state.currentLng ?? null,
     createdAt: new Date().toISOString()
@@ -1174,7 +1324,7 @@ document.getElementById('submitSideBtn').onclick = async () => {
   document.getElementById('resultBreakdown').innerHTML = `
     <div><strong>ついで調査の報告：+${gained} pt</strong></div>
     <ul style="margin:6px 0 0 18px;padding:0;">
-      <li>他県報告（${entry.sidePrefs.length}県）：+${entry.sidePrefs.length * 10} pt</li>
+      <li>他県報告（${entry.sidePrefs.length}県）：+${awardedPoints} pt</li>
       ${bonusPt ? `<li><strong>異なる5か所ボーナス：+${bonusPt} pt</strong></li>` : ''}
     </ul>
     <div style="margin-top:8px;">累計：<strong>${after.pts} pt</strong>（${getRank(after.pts, after.otherPrefCount)}）</div>
@@ -1218,9 +1368,9 @@ function downloadFile(filename, content, type) {
   URL.revokeObjectURL(url);
 }
 document.getElementById('exportCsvBtn').onclick = () => {
-  const header = 'createdAt,type,researchPref,spotName,found,items,sidePrefs,sideVolumes,lat,lng\n';
+  const header = 'createdAt,researcherName,type,researchPref,spotName,found,items,sidePrefs,sideVolumes,lat,lng\n';
   const rows = state.logs.map(l =>
-    [l.createdAt, l.type || 'main', l.researchPref, `"${(l.spotName||'').replace(/"/g,'""')}"`,
+    [l.createdAt, `"${(l.researcherName||state.researcherName||'').replace(/"/g,'""')}"`, l.type || 'main', l.researchPref, `"${(l.spotName||'').replace(/"/g,'""')}"`,
      l.found === null ? '' : (l.found ? 1 : 0),
      `"${(l.items||[]).join('/')}"`,
      `"${(l.sidePrefs||[]).join('/')}"`,
