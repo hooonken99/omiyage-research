@@ -11,7 +11,6 @@
       --primary-dark: #a63408;
       --primary-light: #fff4e6;
       --accent: #1971c2;
-      --accent-light: #e7f5ff;
       --success: #2b8a3e;
       --success-light: #ebfbee;
       --bg: #f8f9fa;
@@ -29,7 +28,6 @@
       color: var(--text);
       padding-bottom: 84px;
     }
-    /* ヘッダー（ゲーム風2行バナー） */
     header {
       position: sticky;
       top: 0;
@@ -88,7 +86,6 @@
       justify-content: space-between;
       align-items: center;
     }
-
     main {
       max-width: 640px;
       margin: 0 auto;
@@ -118,8 +115,6 @@
       border-radius: 999px;
     }
     .hidden { display: none !important; }
-
-    /* ボタン類 */
     .btn {
       width: 100%;
       padding: 13px 16px;
@@ -142,7 +137,6 @@
       border: 1.5px solid var(--border);
     }
     .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; }
-
     input[type="text"], input[type="url"], input[type="password"], select {
       width: 100%;
       padding: 11px 12px;
@@ -152,8 +146,6 @@
       background: #fff;
     }
     input:focus, select:focus { outline: none; border-color: var(--primary); }
-
-    /* 施設候補カード */
     .spot-list {
       display: flex;
       flex-direction: column;
@@ -177,8 +169,6 @@
     .spot-name { font-weight: 700; font-size: 14px; }
     .spot-meta { font-size: 12px; color: var(--muted); }
     .spot-dist { font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap; }
-
-    /* Yes / No ボタン */
     .yn-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -204,8 +194,6 @@
       background: #fff5f5;
       color: #c92a2a;
     }
-
-    /* チップ */
     .chips {
       display: flex;
       flex-wrap: wrap;
@@ -231,8 +219,6 @@
       gap: 8px;
       margin-top: 10px;
     }
-
-    /* 47都道府県ブロック白地図 */
     .tile-map-wrap {
       overflow-x: auto;
       padding: 6px 2px;
@@ -241,4 +227,730 @@
       display: grid;
       grid-template-columns: repeat(12, minmax(26px, 1fr));
       grid-auto-rows: 34px;
-      gap:
+      gap: 3px;
+      min-width: 340px;
+    }
+    .pref-tile {
+      border: 1px solid #ced4da;
+      border-radius: 5px;
+      background: #f1f3f5;
+      color: #212529;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .pref-tile:hover { background: #e9ecef; }
+    .pref-tile.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+    .pref-tile.side-selected {
+      background: var(--accent);
+      color: #fff;
+      border-color: #1864ab;
+    }
+    #map {
+      width: 100%;
+      height: 360px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #e9ecef;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: #f8f9fa;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat-num { font-size: 20px; font-weight: 900; color: var(--primary); }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: left;
+    }
+    th { background: #f1f3f5; font-size: 12px; }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 100;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-btn {
+      padding: 10px 4px;
+      border: none;
+      background: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .pt-breakdown {
+      background: var(--primary-light);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+      font-size: 14px;
+    }
+    .hp-field { display: none; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="pref-banner">
+      <div class="pref-banner-name" id="headerPrefName">🦌 奈良県</div>
+      <div class="pref-banner-sub">お土産をリサーチ中</div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-header" id="openPrefModalBtn">担当県を変更</button>
+      <button type="button" class="btn-header" id="openSettingsBtn">⚙️</button>
+    </div>
+  </div>
+  <div class="rank-bar">
+    <span id="rankLabel">レギュラー探索員</span>
+    <span id="pointLabel">0 pt（訪問 0 か所）</span>
+  </div>
+</header>
+
+<main>
+  <section id="tab-survey">
+    <div class="card" id="introCard">
+      <div class="card-title">🗾 お土産浸食マップ 調査フォーム</div>
+      <p style="font-size:13px; margin:0 0 10px; line-height:1.5;">
+        今いる駅・空港・道の駅で、<strong id="introPrefText">奈良県</strong>のお土産が置かれているかを10秒でチェック！
+      </p>
+      <button type="button" class="btn btn-outline btn-sm" id="otherPrefBtn">奈良県民以外の方はこちら（担当県を選ぶ）</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="step-badge">STEP 1</span> 今いる場所を選択</div>
+      <button type="button" class="btn btn-accent" id="gpsBtn">📍 GPSで近くのお店を探す</button>
+      <div class="note" id="gpsStatus">主要駅・空港・道の駅・アンテナショップから近い順に表示します。</div>
+      <div class="spot-list" id="spotList"></div>
+      <div style="margin-top:10px;">
+        <input type="text" id="spotNameInput" placeholder="候補にない場合は施設名を入力（例：〇〇駅 売店）">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="step-badge">STEP 2</span> <span id="step2PrefText">奈良県</span>のお土産はありましたか？</div>
+      <div class="yn-grid">
+        <button type="button" class="yn-btn yes" id="btnYes">⭕️ あった！<br><span style="font-size:11px;font-weight:600;">浸食成功</span></button>
+        <button type="button" class="yn-btn no" id="btnNo">❌ なかった…<br><span style="font-size:11px;font-weight:600;">未開拓</span></button>
+      </div>
+
+      <div id="souvenirArea" class="hidden" style="margin-top:12px;">
+        <div style="font-size:13px;font-weight:700;">見つけたお土産を選択・追加（1つあたり +5pt）</div>
+        <div class="chips" id="souvenirChips"></div>
+        <div class="add-row">
+          <input type="text" id="customSouvenirInput" placeholder="品名を追加（例：大仏プリン）">
+          <button type="button" class="btn btn-outline btn-sm" id="addSouvenirBtn">追加</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="step-badge">STEP 3</span> ついで報告（任意・1県 +10pt）</div>
+      <div class="note" style="margin:0 0 8px;">現地以外の「他県のお土産」を見かけたら、白地図からタップして教えてください！</div>
+      <div class="tile-map-wrap">
+        <div class="tile-map" id="sideTileMap"></div>
+      </div>
+      <div class="note" id="sideSelectedText">選択中のついで県：なし</div>
+    </div>
+
+    <input type="text" id="honeypot" class="hp-field" autocomplete="off" tabindex="-1">
+
+    <button type="button" class="btn btn-primary" id="submitBtn">🚀 調査結果を送信してポイントGET</button>
+    <div class="note" style="text-align:center;">
+      ポイント：報告 +10pt ／ 品名1件 +5pt ／ ついで1県 +10pt ／ 異なる5か所ごと +10pt
+    </div>
+  </section>
+
+  <section id="tab-map" class="hidden">
+    <div class="card">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-label">総報告数</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statFoundRate">0%</div>
+          <div class="stat-label">浸食率</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statSideCount">0</div>
+          <div class="stat-label">ついで県数</div>
+        </div>
+      </div>
+      <div id="map"></div>
+      <div id="mapFallback" class="hidden note" style="margin-top:8px;">
+        ※地図タイルを読み込めないため、下の都道府県別集計テーブルで表示しています。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 由来県ごとの発見・ついで報告集計</div>
+      <table>
+        <thead>
+          <tr><th>都道府県</th><th>浸食成功</th><th>未開拓</th><th>ついで発見</th></tr>
+        </thead>
+        <tbody id="summaryTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-history" class="hidden">
+    <div class="card">
+      <div class="card-title">🏅 探索員ステータス</div>
+      <p style="margin:4px 0;font-size:14px;">現在のランク：<strong id="historyRank">レギュラー探索員</strong></p>
+      <p style="margin:4px 0;font-size:14px;">累計ポイント：<strong id="historyPoints">0 pt</strong></p>
+      <p style="margin:4px 0 12px;font-size:13px;color:var(--muted);">
+        レギュラー(0〜) → ブロンズ(50〜) → シルバー(150〜) → ゴールド(300〜) → プラチナ(500〜)
+      </p>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">CSV出力</button>
+        <button type="button" class="btn btn-outline btn-sm" id="exportJsonBtn">JSON出力</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📝 自分の投稿履歴</div>
+      <div id="historyList" class="note">まだ投稿がありません。</div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn active" data-tab="tab-survey">📝 調査する</button>
+  <button type="button" class="nav-btn" data-tab="tab-map">🗺️ 浸食マップ</button>
+  <button type="button" class="nav-btn" data-tab="tab-history">🏅 ランク・履歴</button>
+</nav>
+
+<div class="modal-backdrop hidden" id="prefModal">
+  <div class="modal">
+    <div class="card-title">担当県（リサーチ対象）を選択</div>
+    <div class="note" style="margin:0 0 8px;">白地図から都道府県をタップしてください。</div>
+    <div class="tile-map-wrap">
+      <div class="tile-map" id="researchTileMap"></div>
+    </div>
+    <button type="button" class="btn btn-outline" id="closePrefModalBtn" style="margin-top:12px;">閉じる</button>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="settingsModal">
+  <div class="modal">
+    <div class="card-title">⚙️ 招待制データ送信設定（GAS）</div>
+    <div class="note" style="margin:0 0 10px;">未設定のままでも端末内（localStorage）に保存され、CSV/JSON出力できます。</div>
+    <label style="font-size:12px;font-weight:700;">GAS WebアプリURL</label>
+    <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin:4px 0 10px;">
+    <label style="font-size:12px;font-weight:700;">合言葉（パスコード）</label>
+    <input type="password" id="passcodeInput" placeholder="配布された合言葉" style="margin:4px 0 12px;">
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-primary" id="saveSettingsBtn">保存</button>
+      <button type="button" class="btn btn-outline" id="closeSettingsBtn">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="resultModal">
+  <div class="modal">
+    <div class="card-title">🎉 報告ありがとうございます！</div>
+    <div class="pt-breakdown" id="resultBreakdown"></div>
+    <button type="button" class="btn btn-primary" id="goMapAfterSubmitBtn">浸食マップを見る</button>
+    <button type="button" class="btn btn-outline" id="closeResultBtn" style="margin-top:8px;">続けて調査する</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const PREF_GRID = [
+  ['北海道',10,1],
+  ['青森',10,2],['岩手',10,3],['宮城',10,4],['秋田',9,3],['山形',9,4],['福島',10,5],
+  ['茨城',11,6],['栃木',10,6],['群馬',9,6],['埼玉',10,7],['千葉',11,7],['東京',10,8],['神奈川',9,8],
+  ['新潟',8,4],['富山',7,5],['石川',6,5],['福井',6,6],['山梨',8,7],['長野',8,6],['岐阜',7,6],['静岡',8,8],['愛知',7,7],
+  ['三重',6,8],['滋賀',6,7],['京都',5,7],['大阪',5,8],['兵庫',4,7],['奈良',5,9],['和歌山',4,9],
+  ['鳥取',3,7],['島根',2,7],['岡山',3,8],['広島',2,8],['山口',1,8],
+  ['徳島',4,10],['香川',3,10],['愛媛',2,10],['高知',3,11],
+  ['福岡',0,9],['佐賀',0,10],['長崎',0,11],['熊本',1,10],['大分',1,9],['宮崎',1,11],['鹿児島',0,12],
+  ['沖縄',2,12]
+];
+
+const SAMPLE_SPOTS = [
+  { name: '奈良まほろば館（東京・新橋）', lat: 35.6673, lng: 139.7586, area: '東京都' },
+  { name: 'JR奈良駅 奈良のうまいものプラザ', lat: 34.6808, lng: 135.8190, area: '奈良県' },
+  { name: '近鉄奈良駅 GOTO-CHI奈良店', lat: 34.6841, lng: 135.8276, area: '奈良県' },
+  { name: '大阪駅（エキマルシェ／アントレマルシェ）', lat: 34.7025, lng: 135.4959, area: '大阪府' },
+  { name: '京都駅 おみやげ小路', lat: 34.9858, lng: 135.7588, area: '京都府' },
+  { name: '関西国際空港 第1ターミナル', lat: 34.4320, lng: 135.2304, area: '大阪府' },
+  { name: '東京駅 グランスタ', lat: 35.6812, lng: 139.7671, area: '東京都' },
+  { name: '博多駅 マイング', lat: 33.5900, lng: 130.4207, area: '福岡県' },
+  { name: '名古屋駅 ギフトキヨスク', lat: 35.1709, lng: 136.8815, area: '愛知県' },
+  { name: '道の駅 クロスウェイなかまち', lat: 34.6964, lng: 135.7478, area: '奈良県' }
+];
+
+const NARA_SOUVENIRS = ['柿の葉寿司', '大仏プリン', 'みむろ（最中）', '御城之口餅', '吉野葛・葛餅', '奈良漬', '赤膚焼', '茶筅', '蚊帳ふきん', '大和茶'];
+
+const DEMO_LOGS = [
+  { spotName: '奈良まほろば館（東京・新橋）', researchPref: '奈良県', found: true, items: ['柿の葉寿司','大仏プリン','奈良漬'], sidePrefs: [], lat: 35.6673, lng: 139.7586, createdAt: '2026-12-20T10:00:00Z', demo: true },
+  { spotName: '大阪駅（エキマルシェ）', researchPref: '奈良県', found: false, items: [], sidePrefs: ['京都府','兵庫県'], lat: 34.7025, lng: 135.4959, createdAt: '2026-12-22T14:00:00Z', demo: true },
+  { spotName: '博多駅 マイング', researchPref: '奈良県', found: false, items: [], sidePrefs: ['佐賀県','長崎県','熊本県'], lat: 33.5900, lng: 130.4207, createdAt: '2026-12-24T16:00:00Z', demo: true }
+];
+
+const KEYS = {
+  PREF: 'omiyage_research_pref_v2',
+  LOGS: 'omiyage_logs_v2',
+  GAS_URL: 'omiyage_gas_url_v2',
+  PASSCODE: 'omiyage_passcode_v2',
+  CLIENT_ID: 'omiyage_client_id_v2'
+};
+
+let state = {
+  researchPref: localStorage.getItem(KEYS.PREF) || '奈良県',
+  selectedSpot: null,
+  currentLat: null,
+  currentLng: null,
+  found: null,
+  selectedItems: [],
+  sidePrefs: [],
+  logs: JSON.parse(localStorage.getItem(KEYS.LOGS) || '[]'),
+  sharedLogs: [],
+  map: null,
+  markerLayer: null
+};
+
+function fullPref(shortName) {
+  if (shortName === '北海道') return '北海道';
+  if (shortName === '東京') return '東京都';
+  if (shortName === '大阪') return '大阪府';
+  if (shortName === '京都') return '京都府';
+  return shortName.endsWith('県') ? shortName : shortName + '県';
+}
+
+function getRank(pts) {
+  if (pts >= 500) return 'プラチナ探索員';
+  if (pts >= 300) return 'ゴールド探索員';
+  if (pts >= 150) return 'シルバー探索員';
+  if (pts >= 50) return 'ブロンズ探索員';
+  return 'レギュラー探索員';
+}
+
+function calcTotalPoints(logs) {
+  let pts = 0;
+  const spots = new Set();
+  logs.forEach(l => {
+    pts += 10;
+    if (l.found && Array.isArray(l.items)) pts += l.items.length * 5;
+    if (Array.isArray(l.sidePrefs)) pts += l.sidePrefs.length * 10;
+    if (l.spotName) spots.add(l.spotName.trim());
+  });
+  const bonusCount = Math.floor(spots.size / 5);
+  pts += bonusCount * 10;
+  return { pts, spotCount: spots.size, bonusCount };
+}
+
+function renderHeader() {
+  const icon = state.researchPref === '奈良県' ? '🦌 ' : '📍 ';
+  document.getElementById('headerPrefName').textContent = icon + state.researchPref;
+  document.getElementById('introPrefText').textContent = state.researchPref;
+  document.getElementById('step2PrefText').textContent = state.researchPref;
+  const { pts, spotCount } = calcTotalPoints(state.logs);
+  const rank = getRank(pts);
+  document.getElementById('rankLabel').textContent = rank;
+  document.getElementById('pointLabel').textContent = `${pts} pt（訪問 ${spotCount} か所）`;
+  document.getElementById('historyRank').textContent = rank;
+  document.getElementById('historyPoints').textContent = `${pts} pt`;
+}
+
+function renderTileMap(containerId, mode) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  PREF_GRID.forEach(([shortName, col, row]) => {
+    const name = fullPref(shortName);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pref-tile';
+    btn.style.gridColumn = col + 1;
+    btn.style.gridRow = row;
+    btn.textContent = shortName.slice(0, 2);
+    btn.title = name;
+    if (mode === 'research' && state.researchPref === name) btn.classList.add('selected');
+    if (mode === 'side' && state.sidePrefs.includes(name)) btn.classList.add('side-selected');
+
+    btn.addEventListener('click', () => {
+      if (mode === 'research') {
+        state.researchPref = name;
+        localStorage.setItem(KEYS.PREF, name);
+        renderHeader();
+        renderTileMap('researchTileMap', 'research');
+        document.getElementById('prefModal').classList.add('hidden');
+      } else {
+        if (state.sidePrefs.includes(name)) {
+          state.sidePrefs = state.sidePrefs.filter(p => p !== name);
+        } else {
+          state.sidePrefs.push(name);
+        }
+        renderTileMap('sideTileMap', 'side');
+        document.getElementById('sideSelectedText').textContent =
+          '選択中のついで県：' + (state.sidePrefs.length ? state.sidePrefs.join('、') : 'なし');
+      }
+    });
+    el.appendChild(btn);
+  });
+}
+
+function haversineKm(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function renderSpots() {
+  const listEl = document.getElementById('spotList');
+  listEl.innerHTML = '';
+  let spots = SAMPLE_SPOTS.map(s => ({
+    ...s,
+    dist: (state.currentLat != null && state.currentLng != null)
+      ? haversineKm(state.currentLat, state.currentLng, s.lat, s.lng)
+      : null
+  }));
+  if (state.currentLat != null) spots.sort((a, b) => a.dist - b.dist);
+  spots.slice(0, 5).forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'spot-item' + (state.selectedSpot?.name === s.name ? ' selected' : '');
+    div.innerHTML = `
+      <div>
+        <div class="spot-name">${s.name}</div>
+        <div class="spot-meta">${s.area}</div>
+      </div>
+      <div class="spot-dist">${s.dist != null ? s.dist.toFixed(1) + ' km' : ''}</div>
+    `;
+    div.addEventListener('click', () => {
+      state.selectedSpot = s;
+      document.getElementById('spotNameInput').value = s.name;
+      renderSpots();
+    });
+    listEl.appendChild(div);
+  });
+}
+
+function renderSouvenirChips() {
+  const el = document.getElementById('souvenirChips');
+  el.innerHTML = '';
+  const presets = [...new Set([...NARA_SOUVENIRS, ...state.selectedItems])];
+  presets.forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip' + (state.selectedItems.includes(item) ? ' active' : '');
+    btn.textContent = item;
+    btn.addEventListener('click', () => {
+      if (state.selectedItems.includes(item)) {
+        state.selectedItems = state.selectedItems.filter(i => i !== item);
+      } else {
+        state.selectedItems.push(item);
+      }
+      renderSouvenirChips();
+    });
+    el.appendChild(btn);
+  });
+}
+
+function allVisibleLogs() {
+  return [...state.logs, ...state.sharedLogs, ...DEMO_LOGS];
+}
+
+function initOrUpdateMap() {
+  const logs = allVisibleLogs();
+  const total = logs.length;
+  const foundCount = logs.filter(l => l.found).length;
+  const sideSet = new Set();
+  logs.forEach(l => (l.sidePrefs || []).forEach(p => sideSet.add(p)));
+
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statFoundRate').textContent = total ? Math.round((foundCount / total) * 100) + '%' : '0%';
+  document.getElementById('statSideCount').textContent = sideSet.size;
+
+  const summary = {};
+  logs.forEach(l => {
+    const p = l.researchPref || '奈良県';
+    if (!summary[p]) summary[p] = { found: 0, notFound: 0, side: 0 };
+    if (l.found) summary[p].found += 1; else summary[p].notFound += 1;
+    (l.sidePrefs || []).forEach(sp => {
+      if (!summary[sp]) summary[sp] = { found: 0, notFound: 0, side: 0 };
+      summary[sp].side += 1;
+    });
+  });
+  const tbody = document.getElementById('summaryTableBody');
+  tbody.innerHTML = Object.entries(summary)
+    .map(([p, v]) => `<tr><td>${p}</td><td>${v.found}</td><td>${v.notFound}</td><td>${v.side}</td></tr>`)
+    .join('');
+
+  if (typeof L === 'undefined') {
+    document.getElementById('mapFallback').classList.remove('hidden');
+    return;
+  }
+  if (!state.map) {
+    state.map = L.map('map').setView([35.0, 136.0], 5);
+    const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap'
+    });
+    let errCount = 0;
+    tiles.on('tileerror', () => {
+      if (++errCount >= 4) document.getElementById('mapFallback').classList.remove('hidden');
+    });
+    tiles.addTo(state.map);
+    state.markerLayer = L.layerGroup().addTo(state.map);
+  }
+  state.markerLayer.clearLayers();
+  logs.forEach(l => {
+    if (typeof l.lat === 'number' && typeof l.lng === 'number') {
+      const color = l.found ? '#2b8a3e' : '#c92a2a';
+      L.circleMarker([l.lat, l.lng], { radius: 8, color, fillColor: color, fillOpacity: 0.75 })
+        .bindPopup(`<b>${l.spotName || '無名スポット'}</b><br>${l.researchPref}：${l.found ? 'あった！' : 'なかった'}${l.items?.length ? '<br>品名：' + l.items.join('、') : ''}`)
+        .addTo(state.markerLayer);
+    }
+  });
+  setTimeout(() => state.map.invalidateSize(), 60);
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!state.logs.length) {
+    el.textContent = 'まだ投稿がありません。';
+    return;
+  }
+  el.innerHTML = state.logs.map(l => `
+    <div style="border-bottom:1px solid #eee;padding:8px 0;font-size:13px;">
+      <strong>${l.spotName}</strong>（${l.researchPref}：${l.found ? 'あった' : 'なかった'}）<br>
+      <span style="color:#6c757d;">${l.items?.length ? '品名: ' + l.items.join('、') + ' ／ ' : ''}${l.sidePrefs?.length ? 'ついで: ' + l.sidePrefs.join('、') : ''}</span>
+    </div>
+  `).join('');
+}
+
+document.getElementById('openPrefModalBtn').onclick = () => {
+  renderTileMap('researchTileMap', 'research');
+  document.getElementById('prefModal').classList.remove('hidden');
+};
+document.getElementById('otherPrefBtn').onclick = () => {
+  renderTileMap('researchTileMap', 'research');
+  document.getElementById('prefModal').classList.remove('hidden');
+};
+document.getElementById('closePrefModalBtn').onclick = () => document.getElementById('prefModal').classList.add('hidden');
+
+document.getElementById('openSettingsBtn').onclick = () => {
+  document.getElementById('gasUrlInput').value = localStorage.getItem(KEYS.GAS_URL) || '';
+  document.getElementById('passcodeInput').value = localStorage.getItem(KEYS.PASSCODE) || '';
+  document.getElementById('settingsModal').classList.remove('hidden');
+};
+document.getElementById('closeSettingsBtn').onclick = () => document.getElementById('settingsModal').classList.add('hidden');
+document.getElementById('saveSettingsBtn').onclick = () => {
+  localStorage.setItem(KEYS.GAS_URL, document.getElementById('gasUrlInput').value.trim());
+  localStorage.setItem(KEYS.PASSCODE, document.getElementById('passcodeInput').value.trim());
+  document.getElementById('settingsModal').classList.add('hidden');
+};
+
+document.getElementById('gpsBtn').onclick = () => {
+  const status = document.getElementById('gpsStatus');
+  if (!navigator.geolocation) {
+    status.textContent = 'この端末ではGPSが利用できません。手入力してください。';
+    return;
+  }
+  status.textContent = '現在地を取得中…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    state.currentLat = pos.coords.latitude;
+    state.currentLng = pos.coords.longitude;
+    status.textContent = '取得完了（近い順に並べ替えました）';
+    renderSpots();
+  }, () => {
+    status.textContent = 'GPSが拒否されたため、施設名を手入力してください。';
+  });
+};
+
+document.getElementById('btnYes').onclick = () => {
+  state.found = true;
+  document.getElementById('btnYes').classList.add('active');
+  document.getElementById('btnNo').classList.remove('active');
+  document.getElementById('souvenirArea').classList.remove('hidden');
+  renderSouvenirChips();
+};
+document.getElementById('btnNo').onclick = () => {
+  state.found = false;
+  document.getElementById('btnNo').classList.add('active');
+  document.getElementById('btnYes').classList.remove('active');
+  document.getElementById('souvenirArea').classList.add('hidden');
+};
+document.getElementById('addSouvenirBtn').onclick = () => {
+  const input = document.getElementById('customSouvenirInput');
+  const val = input.value.trim();
+  if (val && !state.selectedItems.includes(val)) {
+    state.selectedItems.push(val);
+    input.value = '';
+    renderSouvenirChips();
+  }
+};
+
+document.getElementById('submitBtn').onclick = async () => {
+  if (document.getElementById('honeypot').value) return;
+  const spotName = document.getElementById('spotNameInput').value.trim();
+  if (!spotName) return alert('施設名を選択または入力してください。');
+  if (state.found === null) return alert('「あった！」「なかった…」を選んでください。');
+
+  const before = calcTotalPoints(state.logs);
+  const clientId = localStorage.getItem(KEYS.CLIENT_ID) || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+  localStorage.setItem(KEYS.CLIENT_ID, clientId);
+
+  const entry = {
+    clientId,
+    researchPref: state.researchPref,
+    spotName,
+    found: state.found,
+    items: state.found ? [...state.selectedItems] : [],
+    sidePrefs: [...state.sidePrefs],
+    lat: state.selectedSpot?.lat ?? state.currentLat ?? null,
+    lng: state.selectedSpot?.lng ?? state.currentLng ?? null,
+    createdAt: new Date().toISOString()
+  };
+
+  state.logs.unshift(entry);
+  localStorage.setItem(KEYS.LOGS, JSON.stringify(state.logs));
+
+  const gasUrl = localStorage.getItem(KEYS.GAS_URL);
+  const passcode = localStorage.getItem(KEYS.PASSCODE);
+  if (gasUrl) {
+    try {
+      await fetch(gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...entry, passcode })
+      });
+    } catch (e) { console.warn('GAS send failed:', e); }
+  }
+
+  const after = calcTotalPoints(state.logs);
+  const gained = after.pts - before.pts;
+  const itemPt = entry.items.length * 5;
+  const sidePt = entry.sidePrefs.length * 10;
+  const bonusPt = (after.bonusCount - before.bonusCount) * 10;
+
+  document.getElementById('resultBreakdown').innerHTML = `
+    <div><strong>今回の獲得：+${gained} pt</strong></div>
+    <ul style="margin:6px 0 0 18px;padding:0;">
+      <li>報告ポイント：+10 pt</li>
+      <li>品名登録（${entry.items.length}件）：+${itemPt} pt</li>
+      <li>ついで報告（${entry.sidePrefs.length}県）：+${sidePt} pt</li>
+      ${bonusPt ? `<li><strong>異なる5か所ボーナス：+${bonusPt} pt</strong></li>` : ''}
+    </ul>
+    <div style="margin-top:8px;">累計：<strong>${after.pts} pt</strong>（${getRank(after.pts)}）</div>
+  `;
+  document.getElementById('resultModal').classList.remove('hidden');
+
+  state.found = null;
+  state.selectedItems = [];
+  state.sidePrefs = [];
+  document.getElementById('btnYes').classList.remove('active');
+  document.getElementById('btnNo').classList.remove('active');
+  document.getElementById('souvenirArea').classList.add('hidden');
+  document.getElementById('sideSelectedText').textContent = '選択中のついで県：なし';
+  renderTileMap('sideTileMap', 'side');
+  renderHeader();
+  renderHistory();
+};
+
+document.getElementById('closeResultBtn').onclick = () => document.getElementById('resultModal').classList.add('hidden');
+document.getElementById('goMapAfterSubmitBtn').onclick = () => {
+  document.getElementById('resultModal').classList.add('hidden');
+  switchTab('tab-map');
+};
+
+function switchTab(tabId) {
+  ['tab-survey', 'tab-map', 'tab-history'].forEach(id => {
+    document.getElementById(id).classList.toggle('hidden', id !== tabId);
+  });
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tabId);
+  });
+  if (tabId === 'tab-map') initOrUpdateMap();
+  if (tabId === 'tab-history') renderHistory();
+}
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+function downloadFile(filename, content, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+document.getElementById('exportCsvBtn').onclick = () => {
+  const header = 'createdAt,researchPref,spotName,found,items,sidePrefs,lat,lng\n';
+  const rows = state.logs.map(l =>
+    [l.createdAt, l.researchPref, `"${(l.spotName||'').replace(/"/g,'""')}"`, l.found ? 1 : 0,
+     `"${(l.items||[]).join('/')}"`, `"${(l.sidePrefs||[]).join('/')}"`, l.lat ?? '', l.lng ?? ''].join(',')
+  ).join('\n');
+  downloadFile('omiyage_logs.csv', '\uFEFF' + header + rows, 'text/csv;charset=utf-8;');
+};
+document.getElementById('exportJsonBtn').onclick = () => {
+  downloadFile('omiyage_logs.json', JSON.stringify(state.logs, null, 2), 'application/json');
+};
+
+const urlKey = new URLSearchParams(location.search).get('key');
+if (urlKey) localStorage.setItem(KEYS.PASSCODE, urlKey);
+
+renderHeader();
+renderSpots();
+renderTileMap('sideTileMap', 'side');
+renderHistory();
+</script>
+</body>
+</html>
