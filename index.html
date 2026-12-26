@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>お土産浸食マップ</title>
+  <title>お土産マップ</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
@@ -31,7 +31,7 @@
     header {
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 1000;
       background: linear-gradient(135deg, #d9480f, #f76707);
       color: #fff;
       padding: 12px 16px;
@@ -137,6 +137,26 @@
       border: 1.5px solid var(--border);
     }
     .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; }
+    .info-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      background: #fff;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 900;
+      font-style: italic;
+      font-family: Georgia, serif;
+      cursor: pointer;
+      margin-left: 6px;
+      vertical-align: middle;
+      padding: 0;
+    }
+    .info-btn:active { transform: scale(0.92); background: #e7f5ff; }
     input[type="text"], input[type="url"], input[type="password"], select {
       width: 100%;
       padding: 11px 12px;
@@ -255,6 +275,8 @@
       border-color: #1864ab;
     }
     #map {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 360px;
       border-radius: 12px;
@@ -296,7 +318,7 @@
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      z-index: 100;
+      z-index: 1000;
       padding-bottom: env(safe-area-inset-bottom);
     }
     .nav-btn {
@@ -313,7 +335,7 @@
       position: fixed;
       inset: 0;
       background: rgba(0,0,0,0.5);
-      z-index: 200;
+      z-index: 2000;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -336,6 +358,25 @@
       margin: 10px 0;
       font-size: 14px;
     }
+    .rank-rule-list {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .rank-rule-list li {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      background: #f8f9fa;
+    }
+    .rank-rule-list strong {
+      display: block;
+      font-size: 14px;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
     .hp-field { display: none; }
     .note { font-size: 12px; color: var(--muted); margin-top: 6px; }
   </style>
@@ -354,7 +395,7 @@
     </div>
   </div>
   <div class="rank-bar">
-    <span id="rankLabel">レギュラー探索員</span>
+    <span id="rankLabel">レギュラー調査員</span>
     <span id="pointLabel">0 pt（訪問 0 か所）</span>
   </div>
 </header>
@@ -362,7 +403,7 @@
 <main>
   <section id="tab-survey">
     <div class="card" id="introCard">
-      <div class="card-title">🗾 お土産浸食マップ 調査フォーム</div>
+      <div class="card-title">🗾 お土産マップ 調査フォーム</div>
       <p style="font-size:13px; margin:0 0 10px; line-height:1.5;">
         今いる駅・空港・道の駅で、<strong id="introPrefText">奈良県</strong>のお土産が置かれているかを10秒でチェック！
       </p>
@@ -382,7 +423,7 @@
     <div class="card">
       <div class="card-title"><span class="step-badge">STEP 2</span> <span id="step2PrefText">奈良県</span>のお土産はありましたか？</div>
       <div class="yn-grid">
-        <button type="button" class="yn-btn yes" id="btnYes">⭕️ あった！<br><span style="font-size:11px;font-weight:600;">浸食成功</span></button>
+        <button type="button" class="yn-btn yes" id="btnYes">⭕️ あった！<br><span style="font-size:11px;font-weight:600;">発見！</span></button>
         <button type="button" class="yn-btn no" id="btnNo">❌ なかった…<br><span style="font-size:11px;font-weight:600;">未開拓</span></button>
       </div>
 
@@ -422,7 +463,7 @@
         </div>
         <div class="stat-box">
           <div class="stat-num" id="statFoundRate">0%</div>
-          <div class="stat-label">浸食率</div>
+          <div class="stat-label">発見率</div>
         </div>
         <div class="stat-box">
           <div class="stat-num" id="statSideCount">0</div>
@@ -439,7 +480,7 @@
       <div class="card-title">📊 由来県ごとの発見・ついで報告集計</div>
       <table>
         <thead>
-          <tr><th>都道府県</th><th>浸食成功</th><th>未開拓</th><th>ついで発見</th></tr>
+          <tr><th>都道府県</th><th>発見</th><th>未開拓</th><th>ついで発見</th></tr>
         </thead>
         <tbody id="summaryTableBody"></tbody>
       </table>
@@ -448,11 +489,14 @@
 
   <section id="tab-history" class="hidden">
     <div class="card">
-      <div class="card-title">🏅 探索員ステータス</div>
-      <p style="margin:4px 0;font-size:14px;">現在のランク：<strong id="historyRank">レギュラー探索員</strong></p>
+      <div class="card-title">🏅 調査員ステータス</div>
+      <p style="margin:4px 0;font-size:14px;display:flex;align-items:center;">
+        現在のランク：<strong id="historyRank">レギュラー調査員</strong>
+        <button type="button" class="info-btn" id="openRankInfoBtn" title="ランク制度の説明" aria-label="ランク制度の説明">i</button>
+      </p>
       <p style="margin:4px 0;font-size:14px;">累計ポイント：<strong id="historyPoints">0 pt</strong></p>
-      <p style="margin:4px 0 12px;font-size:13px;color:var(--muted);">
-        レギュラー(0〜) → ブロンズ(50〜) → シルバー(150〜) → ゴールド(300〜) → プラチナ(500〜)
+      <p style="margin:4px 0 12px;font-size:13px;color:var(--muted);" id="historyOtherPrefCount">
+        担当県以外の調査実績：0 県
       </p>
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">CSV出力</button>
@@ -468,8 +512,8 @@
 </main>
 
 <nav class="bottom-nav">
-  <button type="button" class="nav-btn active" data-tab="tab-survey">📝 調査する</button>
-  <button type="button" class="nav-btn" data-tab="tab-map">🗺️ 浸食マップ</button>
+  <button type="button" class="nav-btn active" data-tab="tab-survey">📝 お土産リサーチ</button>
+  <button type="button" class="nav-btn" data-tab="tab-map">🗺️ お土産マップ</button>
   <button type="button" class="nav-btn" data-tab="tab-history">🏅 ランク・履歴</button>
 </nav>
 
@@ -481,6 +525,21 @@
       <div class="tile-map" id="researchTileMap"></div>
     </div>
     <button type="button" class="btn btn-outline" id="closePrefModalBtn" style="margin-top:12px;">閉じる</button>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="rankInfoModal">
+  <div class="modal">
+    <div class="card-title">🏅 調査員ランク制度について</div>
+    <div class="note" style="margin:0 0 8px;">累計ポイントと「担当県以外の県」を調査した実績（ついでの他県報告も含む）でランクが上がります。</div>
+    <ul class="rank-rule-list">
+      <li><strong>レギュラー調査員</strong>初期ランク</li>
+      <li><strong>ブロンズ調査員</strong>条件：50pt獲得</li>
+      <li><strong>シルバー調査員</strong>条件：100pt獲得 ＋ 担当県以外の県を2つ調査した実績</li>
+      <li><strong>ゴールド調査員</strong>条件：200pt獲得 ＋ 担当県以外の県を4つ調査した実績</li>
+      <li><strong>プラチナ調査員</strong>条件：400pt獲得 ＋ 担当県以外の県を8つ調査した実績</li>
+    </ul>
+    <button type="button" class="btn btn-primary" id="closeRankInfoBtn" style="margin-top:10px;">閉じる</button>
   </div>
 </div>
 
@@ -503,8 +562,8 @@
   <div class="modal">
     <div class="card-title">🎉 報告ありがとうございます！</div>
     <div class="pt-breakdown" id="resultBreakdown"></div>
-    <button type="button" class="btn btn-primary" id="goMapAfterSubmitBtn">浸食マップを見る</button>
-    <button type="button" class="btn btn-outline" id="closeResultBtn" style="margin-top:8px;">続けて調査する</button>
+    <button type="button" class="btn btn-primary" id="goMapAfterSubmitBtn">お土産マップを見る</button>
+    <button type="button" class="btn btn-outline" id="closeResultBtn" style="margin-top:8px;">続けてリサーチする</button>
   </div>
 </div>
 
@@ -573,26 +632,35 @@ function fullPref(shortName) {
   return shortName.endsWith('県') ? shortName : shortName + '県';
 }
 
-function getRank(pts) {
-  if (pts >= 500) return 'プラチナ探索員';
-  if (pts >= 300) return 'ゴールド探索員';
-  if (pts >= 150) return 'シルバー探索員';
-  if (pts >= 50) return 'ブロンズ探索員';
-  return 'レギュラー探索員';
+function getRank(pts, otherPrefCount) {
+  if (pts >= 400 && otherPrefCount >= 8) return 'プラチナ調査員';
+  if (pts >= 200 && otherPrefCount >= 4) return 'ゴールド調査員';
+  if (pts >= 100 && otherPrefCount >= 2) return 'シルバー調査員';
+  if (pts >= 50) return 'ブロンズ調査員';
+  return 'レギュラー調査員';
 }
 
 function calcTotalPoints(logs) {
   let pts = 0;
   const spots = new Set();
+  const otherPrefs = new Set();
   logs.forEach(l => {
     pts += 10;
     if (l.found && Array.isArray(l.items)) pts += l.items.length * 5;
-    if (Array.isArray(l.sidePrefs)) pts += l.sidePrefs.length * 10;
+    if (Array.isArray(l.sidePrefs)) {
+      pts += l.sidePrefs.length * 10;
+      l.sidePrefs.forEach(p => {
+        if (p && p !== state.researchPref) otherPrefs.add(p);
+      });
+    }
+    if (l.researchPref && l.researchPref !== state.researchPref) {
+      otherPrefs.add(l.researchPref);
+    }
     if (l.spotName) spots.add(l.spotName.trim());
   });
   const bonusCount = Math.floor(spots.size / 5);
   pts += bonusCount * 10;
-  return { pts, spotCount: spots.size, bonusCount };
+  return { pts, spotCount: spots.size, bonusCount, otherPrefCount: otherPrefs.size };
 }
 
 function renderHeader() {
@@ -600,12 +668,13 @@ function renderHeader() {
   document.getElementById('headerPrefName').textContent = icon + state.researchPref;
   document.getElementById('introPrefText').textContent = state.researchPref;
   document.getElementById('step2PrefText').textContent = state.researchPref;
-  const { pts, spotCount } = calcTotalPoints(state.logs);
-  const rank = getRank(pts);
+  const { pts, spotCount, otherPrefCount } = calcTotalPoints(state.logs);
+  const rank = getRank(pts, otherPrefCount);
   document.getElementById('rankLabel').textContent = rank;
   document.getElementById('pointLabel').textContent = `${pts} pt（訪問 ${spotCount} か所）`;
   document.getElementById('historyRank').textContent = rank;
   document.getElementById('historyPoints').textContent = `${pts} pt`;
+  document.getElementById('historyOtherPrefCount').textContent = `担当県以外の調査実績：${otherPrefCount} 県`;
 }
 
 function renderTileMap(containerId, mode) {
@@ -786,6 +855,9 @@ document.getElementById('otherPrefBtn').onclick = () => {
 };
 document.getElementById('closePrefModalBtn').onclick = () => document.getElementById('prefModal').classList.add('hidden');
 
+document.getElementById('openRankInfoBtn').onclick = () => document.getElementById('rankInfoModal').classList.remove('hidden');
+document.getElementById('closeRankInfoBtn').onclick = () => document.getElementById('rankInfoModal').classList.add('hidden');
+
 document.getElementById('openSettingsBtn').onclick = () => {
   document.getElementById('gasUrlInput').value = localStorage.getItem(KEYS.GAS_URL) || '';
   document.getElementById('passcodeInput').value = localStorage.getItem(KEYS.PASSCODE) || '';
@@ -889,7 +961,7 @@ document.getElementById('submitBtn').onclick = async () => {
       <li>ついで報告（${entry.sidePrefs.length}県）：+${sidePt} pt</li>
       ${bonusPt ? `<li><strong>異なる5か所ボーナス：+${bonusPt} pt</strong></li>` : ''}
     </ul>
-    <div style="margin-top:8px;">累計：<strong>${after.pts} pt</strong>（${getRank(after.pts)}）</div>
+    <div style="margin-top:8px;">累計：<strong>${after.pts} pt</strong>（${getRank(after.pts, after.otherPrefCount)}）</div>
   `;
   document.getElementById('resultModal').classList.remove('hidden');
 
