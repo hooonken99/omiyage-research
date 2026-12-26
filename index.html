@@ -30,6 +30,16 @@
       color: var(--text);
       padding-bottom: 84px;
     }
+    .app-top-banner {
+      background: #181a1f;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-align: center;
+      padding: 6px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
     header {
       position: sticky;
       top: 0;
@@ -497,6 +507,8 @@
 </head>
 <body>
 
+<div class="app-top-banner">お土産リサーチ（Omiyage Research）</div>
+
 <header>
   <div class="header-top">
     <div class="pref-banner">
@@ -522,7 +534,7 @@
     <div class="card">
       <div class="card-title"><span class="step-badge">場所</span> 今いる場所を選択（上下の報告で共通）</div>
       <button type="button" class="btn btn-accent" id="gpsBtn">📍 GPSで近くのお店を探す</button>
-      <div class="note" id="gpsStatus">主要駅・空港・道の駅・アンテナショップから近い順に表示します。</div>
+      <div class="note" id="gpsStatus">初期は候補2件を表示。GPS検索時は近い順に最大4件表示します。</div>
       <div class="spot-list" id="spotList"></div>
       <div style="margin-top:10px;">
         <input type="text" id="spotNameInput" placeholder="候補にない場合は施設名を入力（例：〇〇駅 売店）">
@@ -576,11 +588,11 @@
         </div>
         <div class="stat-box">
           <div class="stat-num" id="statFoundRate">0%</div>
-          <div class="stat-label">発見率</div>
+          <div class="stat-label">お土産発見率</div>
         </div>
         <div class="stat-box">
           <div class="stat-num" id="statSideCount">0</div>
-          <div class="stat-label">ついで県数</div>
+          <div class="stat-label">ついで調査数</div>
         </div>
       </div>
       <div id="map"></div>
@@ -813,6 +825,7 @@ let state = {
   selectedSpot: null,
   currentLat: null,
   currentLng: null,
+  gpsSearched: false,
   found: null,
   selectedItems: [],
   sidePrefs: [],
@@ -840,7 +853,6 @@ function getRank(pts, otherPrefCount) {
   return 'レギュラー調査員';
 }
 
-// ポイントは初期登録時のログ値（awardedPoints）を優先して合計する
 function calcTotalPoints(logs) {
   let pts = 0;
   const spots = new Set();
@@ -974,7 +986,8 @@ function renderSpots() {
       : null
   }));
   if (state.currentLat != null) spots.sort((a, b) => a.dist - b.dist);
-  spots.slice(0, 5).forEach(s => {
+  const limit = state.gpsSearched ? 4 : 2;
+  spots.slice(0, limit).forEach(s => {
     const div = document.createElement('div');
     div.className = 'spot-item' + (state.selectedSpot?.name === s.name ? ' selected' : '');
     div.innerHTML = `
@@ -1127,7 +1140,6 @@ document.getElementById('saveEditLogBtn').onclick = () => {
   const idx = state.editingIndex;
   if (idx === null || !state.logs[idx]) return;
   const log = state.logs[idx];
-  // 初期付与ポイントを固定化（未記録の過去データなら編集前の値を確定）
   if (typeof log.awardedPoints !== 'number') {
     log.awardedPoints = log.type === 'side'
       ? (log.sidePrefs?.length || 0) * 10
@@ -1200,10 +1212,13 @@ document.getElementById('gpsBtn').onclick = () => {
   navigator.geolocation.getCurrentPosition(pos => {
     state.currentLat = pos.coords.latitude;
     state.currentLng = pos.coords.longitude;
-    status.textContent = '取得完了（近い順に並べ替えました）';
+    state.gpsSearched = true;
+    status.textContent = '取得完了（近い順に最大4件表示中）';
     renderSpots();
   }, () => {
-    status.textContent = 'GPSが拒否されたため、施設名を手入力してください。';
+    state.gpsSearched = true;
+    status.textContent = 'GPSが拒否されたため、候補を最大4件表示しています。';
+    renderSpots();
   });
 };
 
