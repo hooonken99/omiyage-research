@@ -398,6 +398,13 @@
       border-radius: 50%;
       display: inline-block;
     }
+    .scope-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -581,6 +588,11 @@
 
   <section id="tab-map" class="hidden">
     <div class="card">
+      <div class="scope-bar">
+        <button type="button" class="btn btn-outline btn-sm" id="viewMineBtn">自分のみ</button>
+        <button type="button" class="btn btn-primary btn-sm" id="viewSharedBtn">全体（共有）</button>
+        <span class="note" id="syncStatus" style="margin:0;"></span>
+      </div>
       <div class="stats-grid">
         <div class="stat-box">
           <div class="stat-num" id="statTotal">0</div>
@@ -727,6 +739,13 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+// =========================================================
+// ★ GASのURLと合言葉をここに入れます（後で書き換えOK）
+// =========================================================
+const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxPsH_rNS73lB1P09-X_z_R-_0jTu22uHMyR71WS314/dev';
+const DEFAULT_PASSCODE = '';
+// =========================================================
+
 const PREF_THEMES = {
   '北海道': { icon: '🦀', color: '#005BAC', dark: '#003d75', light: '#e8f3ff' },
   '青森県': { icon: '🍎', color: '#c92a2a', dark: '#941b1b', light: '#fff0f0' },
@@ -832,10 +851,23 @@ let state = {
   sideVolumes: {},
   logs: JSON.parse(localStorage.getItem(KEYS.LOGS) || '[]'),
   sharedLogs: [],
+  mapScope: 'shared', // 'mine' | 'shared'
   editingIndex: null,
   map: null,
   markerLayer: null
 };
+
+function getGasUrl() {
+  const saved = localStorage.getItem(KEYS.GAS_URL);
+  if (saved) return saved.trim();
+  return DEFAULT_GAS_URL.startsWith('http') ? DEFAULT_GAS_URL.trim() : '';
+}
+
+function getPasscode() {
+  const saved = localStorage.getItem(KEYS.PASSCODE);
+  if (saved) return saved.trim();
+  return DEFAULT_PASSCODE === '***PASSCODE***' ? '' : DEFAULT_PASSCODE.trim();
+}
 
 function fullPref(shortName) {
   if (shortName === '北海道') return '北海道';
@@ -1027,8 +1059,46 @@ function renderSouvenirChips() {
   });
 }
 
+async function fetchSharedLogs() {
+  const gasUrl = getGasUrl();
+  const passcode = getPasscode();
+  const statusEl = document.getElementById('syncStatus');
+  if (!gasUrl) {
+    if (statusEl) statusEl.textContent = 'GAS未設定（端末内のみ表示）';
+    return;
+  }
+  try {
+    if (statusEl) statusEl.textContent = '共有データ取得中…';
+    const url = passcode ? `${gasUrl}?key=${encodeURIComponent(passcode)}` : gasUrl;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      state.sharedLogs = data;
+      if (statusEl) statusEl.textContent = `共有 ${data.length} 件同期済`;
+    } else if (data && data.message) {
+      if (statusEl) statusEl.textContent = `エラー: ${data.message}`;
+    }
+  } catch (e) {
+    console.warn('GAS fetch failed:', e);
+    if (statusEl) statusEl.textContent = '取得失敗（端末内を表示）';
+  }
+}
+
 function allVisibleLogs() {
-  return [...state.logs, ...state.sharedLogs, ...DEMO_LOGS];
+  if (state.mapScope === 'mine') {
+    return [...state.logs];
+  }
+  // 全体表示：GAS共有データ＋ローカルデータ（未送信分）＋サンプル
+  const seen = new Set();
+  const merged = [];
+  [...state.sharedLogs, ...state.logs, ...DEMO_LOGS].forEach(l => {
+    const key = `${l.createdAt || ''}_${l.spotName || ''}_${l.type || 'main'}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(l);
+    }
+  });
+  return merged;
 }
 
 function initOrUpdateMap() {
@@ -1165,8 +1235,8 @@ document.getElementById('saveEditLogBtn').onclick = () => {
 document.getElementById('closeEditLogBtn').onclick = () => document.getElementById('editLogModal').classList.add('hidden');
 
 async function sendToGas(entry) {
-  const gasUrl = localStorage.getItem(KEYS.GAS_URL);
-  const passcode = localStorage.getItem(KEYS.PASSCODE);
+  const gasUrl = getGasUrl();
+  const passcode = getPasscode();
   if (!gasUrl) return;
   try {
     await fetch(gasUrl, {
@@ -1176,6 +1246,21 @@ async function sendToGas(entry) {
     });
   } catch (e) { console.warn('GAS send failed:', e); }
 }
+
+document.getElementById('viewMineBtn').onclick = () => {
+  state.mapScope = 'mine';
+  document.getElementById('viewMineBtn').className = 'btn btn-primary btn-sm';
+  document.getElementById('viewSharedBtn').className = 'btn btn-outline btn-sm';
+  document.getElementById('syncStatus').textContent = '端末内のみ表示中';
+  initOrUpdateMap();
+};
+document.getElementById('viewSharedBtn').onclick = async () => {
+  state.mapScope = 'shared';
+  document.getElementById('viewSharedBtn').className = 'btn btn-primary btn-sm';
+  document.getElementById('viewMineBtn').className = 'btn btn-outline btn-sm';
+  await fetchSharedLogs();
+  initOrUpdateMap();
+};
 
 document.getElementById('openPrefModalBtn').onclick = () => {
   renderTileMap('researchTileMap', 'research');
@@ -1187,8 +1272,8 @@ document.getElementById('closeRankInfoBtn').onclick = () => document.getElementB
 
 document.getElementById('openSettingsBtn').onclick = () => {
   document.getElementById('researcherNameInput').value = state.researcherName === 'ゲスト調査員' ? '' : state.researcherName;
-  document.getElementById('gasUrlInput').value = localStorage.getItem(KEYS.GAS_URL) || '';
-  document.getElementById('passcodeInput').value = localStorage.getItem(KEYS.PASSCODE) || '';
+  document.getElementById('gasUrlInput').value = getGasUrl();
+  document.getElementById('passcodeInput').value = getPasscode();
   document.getElementById('settingsModal').classList.remove('hidden');
 };
 document.getElementById('closeSettingsBtn').onclick = () => document.getElementById('settingsModal').classList.add('hidden');
@@ -1361,14 +1446,17 @@ document.getElementById('goMapAfterSubmitBtn').onclick = () => {
   switchTab('tab-map');
 };
 
-function switchTab(tabId) {
+async function switchTab(tabId) {
   ['tab-survey', 'tab-map', 'tab-history'].forEach(id => {
     document.getElementById(id).classList.toggle('hidden', id !== tabId);
   });
   document.querySelectorAll('.nav-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.tab === tabId);
   });
-  if (tabId === 'tab-map') initOrUpdateMap();
+  if (tabId === 'tab-map') {
+    if (state.mapScope === 'shared') await fetchSharedLogs();
+    initOrUpdateMap();
+  }
   if (tabId === 'tab-history') renderHistory();
 }
 document.querySelectorAll('.nav-btn').forEach(btn => {
